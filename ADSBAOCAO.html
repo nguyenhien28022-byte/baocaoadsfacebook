@@ -1,0 +1,2079 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ADS COMMAND — Facebook Sale Manager</title>
+<meta name="description" content="Hệ thống quản lý Sale & Facebook Ads - Pages, Chiến Dịch, Kết Quả, Báo Cáo">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+  --bg-deep:       #07080f;
+  --bg-panel:      #0d0f1a;
+  --bg-card:       #111425;
+  --bg-card-hover: #161930;
+  --border:        #1e2240;
+  --border-bright: #2a3060;
+  --text-pri:      #e8eaf6;
+  --text-sec:      #7b82b0;
+  --text-muted:    #4a5080;
+  --blue:   #4f8ef7;
+  --purple: #9b6dff;
+  --cyan:   #00d4ff;
+  --orange: #ff7b35;
+  --green:  #00e5a0;
+  --red:    #ff4d6a;
+  --yellow: #ffd060;
+  --grad-main:  linear-gradient(135deg,#4f8ef7,#9b6dff);
+  --grad-warm:  linear-gradient(135deg,#ff7b35,#ff4d6a);
+  --grad-cool:  linear-gradient(135deg,#00d4ff,#00e5a0);
+  --grad-gold:  linear-gradient(135deg,#ffd060,#ff9f35);
+  --r:    12px;
+  --r-sm: 8px;
+}
+
+*,*::before,*::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { font-family:'Inter',sans-serif; background:var(--bg-deep); color:var(--text-pri); min-height:100vh; overflow-x:hidden; }
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar { width:5px; height:5px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--border-bright); border-radius:99px; }
+
+/* ─── LAYOUT ─── */
+.shell { display:flex; min-height:100vh; }
+
+/* ─── SIDEBAR ─── */
+.sidebar {
+  width:228px; background:var(--bg-panel); border-right:1px solid var(--border);
+  display:flex; flex-direction:column; position:fixed; height:100vh; z-index:200;
+}
+.sb-logo { padding:22px 20px 18px; border-bottom:1px solid var(--border); }
+.sb-logo-mark { font-size:10px; font-weight:700; letter-spacing:.2em; color:var(--text-muted); text-transform:uppercase; margin-bottom:4px; }
+.sb-logo-name { font-size:20px; font-weight:900; background:var(--grad-main); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; letter-spacing:-.03em; }
+.sb-logo-sub { font-size:11px; color:var(--text-muted); margin-top:2px; }
+
+.sb-nav { flex:1; padding:14px 10px; display:flex; flex-direction:column; gap:2px; overflow-y:auto; }
+.sb-section { font-size:10px; font-weight:700; letter-spacing:.14em; color:var(--text-muted); text-transform:uppercase; padding:14px 10px 6px; }
+.sb-section:first-child { padding-top:4px; }
+
+.nav-item {
+  display:flex; align-items:center; gap:11px; padding:10px 12px;
+  border-radius:var(--r-sm); cursor:pointer; transition:all .15s;
+  color:var(--text-sec); font-size:13.5px; font-weight:500; position:relative;
+  text-decoration:none; user-select:none;
+}
+.nav-item:hover { background:var(--bg-card); color:var(--text-pri); }
+.nav-item.active { background:rgba(79,142,247,.1); color:var(--blue); }
+.nav-item.active::before {
+  content:''; position:absolute; left:0; top:8px; bottom:8px;
+  width:3px; background:var(--grad-main); border-radius:0 4px 4px 0;
+}
+.nav-icon { font-size:15px; width:20px; text-align:center; flex-shrink:0; }
+.nav-badge {
+  margin-left:auto; background:var(--red); color:#fff; font-size:10px;
+  font-weight:800; padding:2px 7px; border-radius:99px; min-width:20px; text-align:center;
+}
+.nav-badge.blue { background:var(--blue); }
+
+.sb-user { padding:14px 10px; border-top:1px solid var(--border); }
+.user-pill { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:var(--r-sm); background:var(--bg-card); cursor:pointer; }
+.user-pill:hover { background:var(--bg-card-hover); }
+.u-avatar { width:34px; height:34px; border-radius:9px; background:var(--grad-main); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; color:#fff; flex-shrink:0; }
+.u-name { font-size:13px; font-weight:700; }
+.u-role { font-size:11px; color:var(--text-muted); }
+
+/* ─── MAIN ─── */
+.main { margin-left:228px; flex:1; display:flex; flex-direction:column; min-height:100vh; }
+
+.topbar {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 28px; height:58px; background:var(--bg-panel);
+  border-bottom:1px solid var(--border); position:sticky; top:0; z-index:100;
+  gap:12px;
+}
+.topbar-breadcrumb { font-size:13px; color:var(--text-sec); display:flex; align-items:center; gap:6px; }
+.topbar-breadcrumb span { color:var(--text-pri); font-weight:600; }
+.topbar-right { display:flex; align-items:center; gap:10px; }
+
+.period-btn {
+  display:flex; align-items:center; gap:7px; padding:7px 14px;
+  background:var(--bg-card); border:1px solid var(--border); border-radius:var(--r-sm);
+  font-size:12.5px; color:var(--text-sec); cursor:pointer; transition:all .15s;
+  white-space:nowrap;
+}
+.period-btn:hover { border-color:var(--border-bright); color:var(--text-pri); }
+
+.content { padding:24px 28px; flex:1; }
+.page { display:none; }
+.page.active { display:block; }
+
+/* ─── BUTTONS ─── */
+.btn { display:inline-flex; align-items:center; gap:7px; padding:8px 18px; border-radius:var(--r-sm); font-size:13px; font-weight:600; cursor:pointer; border:none; transition:all .15s; font-family:'Inter',sans-serif; white-space:nowrap; }
+.btn-primary { background:var(--grad-main); color:#fff; }
+.btn-primary:hover { opacity:.85; transform:translateY(-1px); }
+.btn-ghost { background:var(--bg-card); border:1px solid var(--border); color:var(--text-sec); }
+.btn-ghost:hover { border-color:var(--border-bright); color:var(--text-pri); }
+.btn-danger { background:rgba(255,77,106,.1); border:1px solid rgba(255,77,106,.25); color:var(--red); }
+.btn-danger:hover { background:rgba(255,77,106,.2); }
+.btn-green { background:rgba(0,229,160,.12); border:1px solid rgba(0,229,160,.25); color:var(--green); }
+.btn-green:hover { background:rgba(0,229,160,.2); }
+.btn-sm { padding:5px 12px; font-size:12px; }
+.btn-icon { width:32px; height:32px; padding:0; justify-content:center; background:var(--bg-panel); border:1px solid var(--border); color:var(--text-sec); border-radius:var(--r-sm); }
+.btn-icon:hover { border-color:var(--border-bright); color:var(--text-pri); }
+.btn-icon.danger:hover { border-color:var(--red); color:var(--red); }
+
+/* ─── STAT CARDS ─── */
+.stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:24px; }
+.stat-card {
+  background:var(--bg-card); border:1px solid var(--border); border-radius:var(--r);
+  padding:20px; position:relative; overflow:hidden; transition:border-color .15s, transform .15s;
+}
+.stat-card:hover { border-color:var(--border-bright); transform:translateY(-2px); }
+.stat-card::after { content:''; position:absolute; top:0; left:0; right:0; height:2px; }
+.stat-card.c-blue::after   { background:var(--grad-main); }
+.stat-card.c-purple::after { background:linear-gradient(90deg,var(--purple),#c77dff); }
+.stat-card.c-green::after  { background:var(--grad-cool); }
+.stat-card.c-orange::after { background:var(--grad-warm); }
+.stat-card.c-gold::after   { background:var(--grad-gold); }
+
+.s-icon { position:absolute; right:18px; top:16px; font-size:26px; opacity:.1; }
+.s-label { font-size:11px; font-weight:700; letter-spacing:.1em; color:var(--text-muted); text-transform:uppercase; margin-bottom:10px; }
+.s-value { font-size:28px; font-weight:900; letter-spacing:-.04em; line-height:1; margin-bottom:8px; }
+.s-value .unit { font-size:15px; font-weight:500; color:var(--text-sec); }
+.s-change { font-size:12px; font-weight:600; display:inline-flex; align-items:center; gap:4px; }
+.s-change.up   { color:var(--green); }
+.s-change.down { color:var(--red); }
+.s-change.neu  { color:var(--text-muted); }
+
+/* ─── SECTION ─── */
+.section-hd { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; gap:12px; }
+.section-title { font-size:15px; font-weight:700; }
+.section-sub { font-size:12px; color:var(--text-muted); margin-top:2px; }
+.section-actions { display:flex; gap:8px; flex-shrink:0; }
+
+/* ─── TABLE ─── */
+.table-wrap { background:var(--bg-card); border:1px solid var(--border); border-radius:var(--r); overflow:hidden; }
+.table-toolbar { display:flex; align-items:center; justify-content:space-between; padding:13px 18px; border-bottom:1px solid var(--border); gap:12px; flex-wrap:wrap; }
+.search-box { display:flex; align-items:center; gap:8px; background:var(--bg-panel); border:1px solid var(--border); border-radius:var(--r-sm); padding:8px 13px; width:260px; transition:border-color .15s; }
+.search-box:focus-within { border-color:var(--blue); }
+.search-box input { background:none; border:none; outline:none; color:var(--text-pri); font-size:13px; font-family:'Inter',sans-serif; width:100%; }
+.search-box input::placeholder { color:var(--text-muted); }
+.chip-row { display:flex; gap:6px; flex-wrap:wrap; }
+.chip { padding:5px 13px; border-radius:99px; font-size:12px; font-weight:600; cursor:pointer; border:1px solid var(--border); background:transparent; color:var(--text-sec); transition:all .15s; font-family:'Inter',sans-serif; }
+.chip:hover { border-color:var(--border-bright); color:var(--text-pri); }
+.chip.active { background:rgba(79,142,247,.12); border-color:var(--blue); color:var(--blue); }
+.chip.active.purple { background:rgba(155,109,255,.12); border-color:var(--purple); color:var(--purple); }
+.chip.active.green  { background:rgba(0,229,160,.12);  border-color:var(--green);  color:var(--green); }
+.chip.active.red    { background:rgba(255,77,106,.12); border-color:var(--red);    color:var(--red); }
+
+table { width:100%; border-collapse:collapse; }
+thead th { padding:11px 16px; text-align:left; font-size:10.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--text-muted); background:rgba(255,255,255,.02); border-bottom:1px solid var(--border); white-space:nowrap; }
+thead th.r { text-align:right; }
+tbody td { padding:13px 16px; font-size:13.5px; border-bottom:1px solid rgba(255,255,255,.035); vertical-align:middle; }
+tbody tr:last-child td { border-bottom:none; }
+tbody tr:hover td { background:rgba(255,255,255,.022); }
+td.r { text-align:right; }
+
+/* ─── BADGES & TAGS ─── */
+.badge { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:99px; font-size:11.5px; font-weight:600; }
+.badge::before { content:''; width:6px; height:6px; border-radius:50%; flex-shrink:0; }
+.badge.active  { background:rgba(0,229,160,.1); color:var(--green); }
+.badge.active::before  { background:var(--green); box-shadow:0 0 6px var(--green); animation:blink 2s infinite; }
+.badge.paused  { background:rgba(255,123,53,.1); color:var(--orange); }
+.badge.paused::before  { background:var(--orange); }
+.badge.draft   { background:rgba(123,130,176,.1); color:var(--text-sec); }
+.badge.draft::before   { background:var(--text-sec); }
+.badge.ended   { background:rgba(255,77,106,.1); color:var(--red); }
+.badge.ended::before   { background:var(--red); }
+.badge.pending { background:rgba(255,208,96,.1); color:var(--yellow); }
+.badge.pending::before { background:var(--yellow); }
+
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+.tag { display:inline-flex; align-items:center; padding:2px 8px; border-radius:4px; font-size:11px; font-weight:700; letter-spacing:.04em; }
+.tag.blue   { background:rgba(79,142,247,.12); color:var(--blue); }
+.tag.purple { background:rgba(155,109,255,.12); color:var(--purple); }
+.tag.green  { background:rgba(0,229,160,.12);  color:var(--green); }
+.tag.orange { background:rgba(255,123,53,.12); color:var(--orange); }
+.tag.red    { background:rgba(255,77,106,.12); color:var(--red); }
+.tag.cyan   { background:rgba(0,212,255,.12);  color:var(--cyan); }
+
+/* ─── MONO VALUES ─── */
+.mono { font-family:'JetBrains Mono',monospace; font-weight:600; }
+.val-green  { color:var(--green); }
+.val-red    { color:var(--red); }
+.val-blue   { color:var(--blue); }
+.val-orange { color:var(--orange); }
+.val-muted  { color:var(--text-sec); }
+
+/* ─── TOGGLE ─── */
+.toggle { position:relative; display:inline-block; width:38px; height:22px; cursor:pointer; flex-shrink:0; }
+.toggle input { display:none; }
+.toggle-track { position:absolute; inset:0; background:var(--border); border-radius:99px; transition:background .2s; }
+.toggle input:checked + .toggle-track { background:var(--blue); }
+.toggle-thumb { position:absolute; top:3px; left:3px; width:16px; height:16px; background:#fff; border-radius:50%; transition:transform .2s; box-shadow:0 1px 4px rgba(0,0,0,.4); }
+.toggle input:checked ~ .toggle-thumb { transform:translateX(16px); }
+
+/* ─── PROGRESS ─── */
+.progress { width:100%; height:4px; background:var(--border); border-radius:99px; overflow:hidden; }
+.progress-fill { height:100%; border-radius:99px; background:var(--grad-main); transition:width .5s; }
+.progress-fill.orange { background:var(--grad-warm); }
+.progress-fill.green  { background:var(--grad-cool); }
+
+/* ─── PAGE AVATAR ─── */
+.pg-avatar { width:32px; height:32px; border-radius:8px; background:var(--grad-main); display:inline-flex; align-items:center; justify-content:center; font-size:12px; font-weight:800; color:#fff; flex-shrink:0; }
+.pg-info { display:flex; align-items:center; gap:10px; }
+.pg-name { font-size:13.5px; font-weight:600; }
+.pg-sub  { font-size:11px; color:var(--text-muted); font-family:'JetBrains Mono',monospace; margin-top:1px; }
+
+/* ─── TABS ─── */
+.tabs { display:flex; border-bottom:1px solid var(--border); margin-bottom:20px; }
+.tab { padding:10px 20px; font-size:13px; font-weight:600; color:var(--text-muted); cursor:pointer; border-bottom:2px solid transparent; transition:all .15s; margin-bottom:-1px; white-space:nowrap; }
+.tab:hover { color:var(--text-pri); }
+.tab.active { color:var(--blue); border-bottom-color:var(--blue); }
+
+/* ─── FORMS ─── */
+.field { display:flex; flex-direction:column; gap:6px; }
+.field label { font-size:11px; font-weight:700; letter-spacing:.1em; color:var(--text-muted); text-transform:uppercase; }
+.field input, .field select, .field textarea {
+  background:var(--bg-card); border:1px solid var(--border); border-radius:var(--r-sm);
+  padding:10px 14px; color:var(--text-pri); font-family:'Inter',sans-serif; font-size:13.5px; outline:none; transition:border-color .15s;
+}
+.field input:focus, .field select:focus, .field textarea:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(79,142,247,.1); }
+.field select option { background:var(--bg-panel); }
+.field textarea { resize:vertical; min-height:80px; line-height:1.5; }
+.field-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.field-row3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; }
+
+/* ─── MODALS ─── */
+.modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.75); backdrop-filter:blur(8px); z-index:500; display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity .2s; }
+.modal-overlay.open { opacity:1; pointer-events:all; }
+.modal { background:var(--bg-panel); border:1px solid var(--border-bright); border-radius:18px; width:540px; max-width:95vw; max-height:90vh; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 24px 80px rgba(0,0,0,.7); transform:translateY(16px); transition:transform .25s; }
+.modal-overlay.open .modal { transform:translateY(0); }
+.modal.lg { width:680px; }
+.modal-head { display:flex; align-items:center; justify-content:space-between; padding:20px 24px; border-bottom:1px solid var(--border); flex-shrink:0; }
+.modal-title { font-size:16px; font-weight:800; }
+.modal-body { padding:24px; display:flex; flex-direction:column; gap:16px; overflow-y:auto; }
+.modal-foot { padding:16px 24px; border-top:1px solid var(--border); display:flex; justify-content:flex-end; gap:10px; flex-shrink:0; }
+.modal-close { width:32px; height:32px; border-radius:8px; background:var(--bg-card); border:1px solid var(--border); cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:18px; color:var(--text-sec); transition:all .15s; }
+.modal-close:hover { color:var(--text-pri); border-color:var(--border-bright); }
+
+/* ─── EMPTY ─── */
+.empty { text-align:center; padding:56px 20px; }
+.empty-icon { font-size:44px; margin-bottom:12px; opacity:.3; }
+.empty-msg  { font-size:14px; color:var(--text-sec); margin-bottom:4px; }
+.empty-sub  { font-size:12px; color:var(--text-muted); }
+
+/* ─── CHART CARD ─── */
+.chart-card { background:var(--bg-card); border:1px solid var(--border); border-radius:var(--r); padding:20px; }
+.chart-hd { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; }
+.chart-title { font-size:14px; font-weight:700; }
+.chart-meta  { font-size:12px; color:var(--text-muted); }
+canvas.chart { width:100% !important; height:170px !important; }
+
+/* ─── REPORT ─── */
+.kpi-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:24px; }
+.kpi-block { background:var(--bg-card); border:1px solid var(--border); border-radius:var(--r); padding:22px; }
+.kpi-label { font-size:11px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--text-muted); margin-bottom:10px; }
+.kpi-val { font-size:34px; font-weight:900; letter-spacing:-.05em; line-height:1; }
+.kpi-desc { font-size:12px; color:var(--text-muted); margin-top:8px; }
+
+.rank-table { width:100%; }
+.rank-row { display:grid; grid-template-columns:32px 1fr 90px 80px 90px 80px; gap:10px; align-items:center; padding:12px 18px; border-bottom:1px solid rgba(255,255,255,.04); }
+.rank-row:last-child { border-bottom:none; }
+.rank-row:hover:not(.rank-head) { background:rgba(255,255,255,.022); }
+.rank-head { background:rgba(255,255,255,.02); font-size:10.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--text-muted); border-bottom:1px solid var(--border); border-radius:var(--r) var(--r) 0 0; }
+.rank-num { font-family:'JetBrains Mono',monospace; font-size:13px; font-weight:700; text-align:center; }
+
+/* ─── ADMIN STYLES ─── */
+.admin-alert { display:flex; align-items:center; gap:12px; padding:14px 20px; background:rgba(255,77,106,.06); border:1px solid rgba(255,77,106,.18); border-radius:var(--r); margin-bottom:22px; }
+.admin-badge { background:var(--grad-warm); color:#fff; font-size:10px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; padding:4px 10px; border-radius:6px; flex-shrink:0; }
+.admin-alert-text { font-size:13px; color:var(--text-sec); flex:1; }
+
+.admin-tabs { display:flex; gap:4px; background:var(--bg-panel); border:1px solid var(--border); border-radius:10px; padding:4px; margin-bottom:22px; overflow-x:auto; }
+.admin-tab { flex:1; min-width:max-content; text-align:center; padding:8px 16px; border-radius:7px; font-size:12.5px; font-weight:700; cursor:pointer; color:var(--text-muted); transition:all .15s; white-space:nowrap; }
+.admin-tab:hover { color:var(--text-sec); }
+.admin-tab.active { background:var(--bg-card); color:var(--text-pri); box-shadow:0 2px 8px rgba(0,0,0,.4); }
+.admin-sub { display:none; }
+.admin-sub.active { display:block; }
+
+.a-panel { background:var(--bg-card); border:1px solid var(--border); border-radius:var(--r); overflow:hidden; }
+.a-panel-hd { display:flex; align-items:center; justify-content:space-between; padding:15px 20px; border-bottom:1px solid var(--border); background:rgba(255,255,255,.02); }
+.a-panel-title { font-size:14px; font-weight:700; display:flex; align-items:center; gap:8px; }
+.a-panel-body { padding:20px; }
+
+.a2col { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:18px; }
+.a3col { display:grid; grid-template-columns:1fr 1fr 1fr; gap:18px; margin-bottom:18px; }
+
+/* Pending items */
+.pnd-item { display:flex; align-items:flex-start; gap:12px; padding:14px 0; border-bottom:1px solid rgba(255,255,255,.04); }
+.pnd-item:last-child { border-bottom:none; }
+.pnd-ico { width:38px; height:38px; border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0; }
+.pnd-ico.page     { background:rgba(79,142,247,.12); }
+.pnd-ico.campaign { background:rgba(155,109,255,.12); }
+.pnd-ico.result   { background:rgba(0,229,160,.12); }
+.pnd-ico.budget   { background:rgba(255,123,53,.12); }
+.pnd-info { flex:1; min-width:0; }
+.pnd-name { font-size:13.5px; font-weight:700; }
+.pnd-meta { font-size:11.5px; color:var(--text-muted); margin-top:3px; line-height:1.5; }
+.pnd-acts { display:flex; gap:6px; flex-shrink:0; align-items:flex-start; padding-top:2px; }
+
+/* Config rows */
+.cfg-row { display:flex; align-items:center; justify-content:space-between; padding:15px 0; border-bottom:1px solid rgba(255,255,255,.04); gap:20px; }
+.cfg-row:last-child { border-bottom:none; }
+.cfg-info .cfg-label { font-size:13.5px; font-weight:600; }
+.cfg-info .cfg-desc  { font-size:12px; color:var(--text-muted); margin-top:3px; }
+
+/* Activity log */
+.log-item { display:flex; align-items:flex-start; gap:10px; padding:10px 0; border-bottom:1px solid rgba(255,255,255,.03); }
+.log-item:last-child { border-bottom:none; }
+.log-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; margin-top:5px; }
+.log-dot.blue   { background:var(--blue); }
+.log-dot.green  { background:var(--green); }
+.log-dot.orange { background:var(--orange); }
+.log-dot.red    { background:var(--red); }
+.log-dot.purple { background:var(--purple); }
+.log-text { flex:1; font-size:12.5px; color:var(--text-sec); line-height:1.6; }
+.log-time { font-size:11px; color:var(--text-muted); font-family:'JetBrains Mono',monospace; flex-shrink:0; margin-top:1px; }
+
+/* PIN login */
+.pin-overlay { position:fixed; inset:0; background:rgba(7,8,15,.97); backdrop-filter:blur(20px); z-index:900; display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity .3s; }
+.pin-overlay.open { opacity:1; pointer-events:all; }
+.pin-box { width:380px; max-width:95vw; background:var(--bg-panel); border:1px solid var(--border-bright); border-radius:22px; padding:38px 36px; box-shadow:0 40px 100px rgba(0,0,0,.8), 0 0 60px rgba(79,142,247,.07); transform:translateY(20px); transition:transform .3s; }
+.pin-overlay.open .pin-box { transform:translateY(0); }
+.pin-logo { text-align:center; margin-bottom:28px; }
+.pin-logo-icon { width:68px; height:68px; border-radius:20px; background:var(--grad-main); display:inline-flex; align-items:center; justify-content:center; font-size:30px; margin-bottom:14px; box-shadow:0 10px 40px rgba(79,142,247,.3); }
+.pin-logo-title { font-size:20px; font-weight:900; }
+.pin-logo-sub { font-size:13px; color:var(--text-muted); margin-top:3px; }
+.pin-error { background:rgba(255,77,106,.1); border:1px solid rgba(255,77,106,.25); border-radius:8px; padding:10px 14px; font-size:13px; color:var(--red); margin-bottom:16px; display:none; }
+.pin-error.show { display:block; }
+.pin-dots { display:flex; gap:12px; justify-content:center; margin:20px 0; }
+.pin-dot { width:14px; height:14px; border-radius:50%; background:var(--border); transition:all .2s; }
+.pin-dot.filled { background:var(--blue); transform:scale(1.1); box-shadow:0 0 10px rgba(79,142,247,.5); }
+.numpad { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:18px; }
+.num-key { height:54px; border-radius:13px; background:var(--bg-card); border:1px solid var(--border); font-size:20px; font-weight:700; color:var(--text-pri); cursor:pointer; transition:all .12s; display:flex; align-items:center; justify-content:center; user-select:none; }
+.num-key:hover { background:var(--bg-card-hover); border-color:var(--border-bright); transform:scale(1.03); }
+.num-key:active { transform:scale(.95); }
+.num-key.clr { font-size:13px; font-weight:700; color:var(--orange); }
+.num-key.ok  { background:var(--grad-main); border-color:transparent; color:#fff; font-size:22px; }
+.num-key.ok:hover { opacity:.88; }
+.pin-back { text-align:center; margin-top:16px; font-size:12px; color:var(--text-muted); cursor:pointer; }
+.pin-back:hover { color:var(--text-sec); }
+
+/* Sale perf */
+.sale-row { display:grid; grid-template-columns:28px 1fr 70px 70px 70px; gap:8px; align-items:center; padding:11px 0; border-bottom:1px solid rgba(255,255,255,.04); font-size:13px; }
+.sale-row:last-child { border-bottom:none; }
+.sale-avatar { width:32px; height:32px; border-radius:8px; background:var(--grad-main); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:800; color:#fff; }
+
+/* Toast */
+.toast { position:fixed; bottom:24px; right:24px; z-index:9999; background:var(--bg-card); border:1px solid var(--border-bright); color:var(--text-pri); padding:13px 22px; border-radius:11px; font-size:13.5px; font-weight:600; box-shadow:0 10px 40px rgba(0,0,0,.5); transition:all .3s; opacity:0; transform:translateY(14px); pointer-events:none; max-width:360px; }
+.toast.show { opacity:1; transform:translateY(0); }
+.toast.error { border-color:rgba(255,77,106,.4); color:var(--red); background:rgba(255,77,106,.08); }
+.toast.success { border-color:rgba(0,229,160,.3); color:var(--green); background:rgba(0,229,160,.07); }
+</style>
+</head>
+<body>
+
+<!-- ════════════════ SHELL ════════════════ -->
+<div class="shell">
+
+  <!-- ═══ SIDEBAR ═══ -->
+  <aside class="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-mark">Facebook Ads</div>
+      <div class="sb-logo-name">ADS COMMAND</div>
+      <div class="sb-logo-sub">Sale Management Platform</div>
+    </div>
+    <nav class="sb-nav">
+      <div class="sb-section">Quản Lý</div>
+      <div class="nav-item active" id="nav-pages" onclick="navTo('pages',this)">
+        <span class="nav-icon">📄</span> Pages
+        <span class="nav-badge blue" id="badge-pages">0</span>
+      </div>
+      <div class="nav-item" id="nav-campaigns" onclick="navTo('campaigns',this)">
+        <span class="nav-icon">🎯</span> Chiến Dịch
+        <span class="nav-badge blue" id="badge-campaigns">0</span>
+      </div>
+      <div class="nav-item" id="nav-results" onclick="navTo('results',this)">
+        <span class="nav-icon">📦</span> Kết Quả / Leads
+        <span class="nav-badge" id="badge-results">0</span>
+      </div>
+      <div class="nav-item" id="nav-reports" onclick="navTo('reports',this)">
+        <span class="nav-icon">📈</span> Báo Cáo
+      </div>
+      <div class="sb-section">Hệ Thống</div>
+      <div class="nav-item" id="nav-admin" onclick="openPinLogin()">
+        <span class="nav-icon">🛡️</span> Admin Panel
+        <span class="nav-badge" id="badge-admin" style="display:none">0</span>
+      </div>
+    </nav>
+    <div class="sb-user">
+      <div class="user-pill" onclick="navTo('admin', document.getElementById('nav-admin'))">
+        <div class="u-avatar" id="userAvatarSb">G</div>
+        <div>
+          <div class="u-name" id="userNameSb">Giang Tiểu</div>
+          <div class="u-role">Admin · Sale Manager</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ═══ MAIN ═══ -->
+  <main class="main">
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="topbar-breadcrumb">ADS COMMAND / <span id="topTitle">Pages</span></div>
+      <div class="topbar-right">
+        <div class="period-btn" onclick="cyclePeriod(this)">
+          📅 <span id="periodLabel">Tháng 6/2025</span> ▾
+        </div>
+        <button class="btn btn-primary" id="btnAdd" onclick="openAddModal()">＋ Thêm Mới</button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ═══════ PAGE: PAGES ═══════ -->
+      <div id="pg-pages" class="page active">
+        <div class="stats-grid">
+          <div class="stat-card c-blue">
+            <div class="s-icon">📄</div>
+            <div class="s-label">Tổng Pages</div>
+            <div class="s-value" id="sp-total">0</div>
+            <div class="s-change up" id="sp-active">↑ 0 đang chạy</div>
+          </div>
+          <div class="stat-card c-green">
+            <div class="s-icon">💰</div>
+            <div class="s-label">Tổng Chi Phí</div>
+            <div class="s-value" id="sp-spend">0<span class="unit">tr</span></div>
+            <div class="s-change up">Tháng hiện tại</div>
+          </div>
+          <div class="stat-card c-purple">
+            <div class="s-icon">📦</div>
+            <div class="s-label">Tổng Kết Quả</div>
+            <div class="s-value" id="sp-results">0</div>
+            <div class="s-change up">Leads / Đơn hàng</div>
+          </div>
+          <div class="stat-card c-orange">
+            <div class="s-icon">🎯</div>
+            <div class="s-label">CPA Trung Bình</div>
+            <div class="s-value" id="sp-cpa">—<span class="unit">k</span></div>
+            <div class="s-change neu">Chi phí / kết quả</div>
+          </div>
+        </div>
+        <div class="section-hd">
+          <div>
+            <div class="section-title">Danh Sách Facebook Pages</div>
+            <div class="section-sub">Quản lý pages đang chạy quảng cáo</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <div class="table-toolbar">
+            <div class="search-box">🔍 <input type="text" placeholder="Tìm page..." oninput="filterPages(this.value)" id="searchPages"></div>
+            <div class="chip-row">
+              <button class="chip active" onclick="setPageFilter('all',this)">Tất cả</button>
+              <button class="chip" onclick="setPageFilter('active',this)">Đang chạy</button>
+              <button class="chip" onclick="setPageFilter('paused',this)">Tạm dừng</button>
+              <button class="chip" onclick="setPageFilter('draft',this)">Nháp</button>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Page</th><th>Danh Mục</th><th>Budget/Ngày</th>
+                <th class="r">Chi Phí T.Này</th><th class="r">Kết Quả</th>
+                <th class="r">CPA</th><th>Trạng Thái</th><th>On/Off</th><th>Xoá</th>
+              </tr>
+            </thead>
+            <tbody id="tbPages"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ═══════ PAGE: CAMPAIGNS ═══════ -->
+      <div id="pg-campaigns" class="page">
+        <div class="stats-grid">
+          <div class="stat-card c-blue">
+            <div class="s-icon">🎯</div>
+            <div class="s-label">Tổng Chiến Dịch</div>
+            <div class="s-value" id="sc-total">0</div>
+            <div class="s-change up" id="sc-active">0 đang chạy</div>
+          </div>
+          <div class="stat-card c-orange">
+            <div class="s-icon">💵</div>
+            <div class="s-label">Tổng Chi Phí</div>
+            <div class="s-value" id="sc-spend">0<span class="unit">tr</span></div>
+            <div class="s-change up">Tất cả campaigns</div>
+          </div>
+          <div class="stat-card c-purple">
+            <div class="s-icon">👆</div>
+            <div class="s-label">Tổng Clicks</div>
+            <div class="s-value" id="sc-clicks">0</div>
+            <div class="s-change up">↑ tháng này</div>
+          </div>
+          <div class="stat-card c-green">
+            <div class="s-icon">📊</div>
+            <div class="s-label">CTR Trung Bình</div>
+            <div class="s-value" id="sc-ctr">—<span class="unit">%</span></div>
+            <div class="s-change neu">Clicks / Reach</div>
+          </div>
+        </div>
+        <div class="tabs">
+          <div class="tab active" onclick="setCpTab('all',this)">Tất Cả</div>
+          <div class="tab" onclick="setCpTab('CONVERSIONS',this)">Chuyển Đổi</div>
+          <div class="tab" onclick="setCpTab('LEAD_GENERATION',this)">Lead Gen</div>
+          <div class="tab" onclick="setCpTab('TRAFFIC',this)">Traffic</div>
+          <div class="tab" onclick="setCpTab('BRAND_AWARENESS',this)">Brand</div>
+          <div class="tab" onclick="setCpTab('REACH',this)">Reach</div>
+        </div>
+        <div class="table-wrap">
+          <div class="table-toolbar">
+            <div class="search-box">🔍 <input type="text" placeholder="Tìm chiến dịch..." oninput="filterCampaigns(this.value)"></div>
+            <div class="section-actions">
+              <button class="btn btn-ghost btn-sm" onclick="exportCSV()">⬇ Export CSV</button>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Chiến Dịch</th><th>Page</th><th>Mục Tiêu</th>
+                <th class="r">Budget</th><th class="r">Chi Phí</th>
+                <th class="r">Reach</th><th class="r">Clicks</th>
+                <th class="r">CTR</th><th class="r">KQ</th>
+                <th class="r">CPA</th><th>Trạng Thái</th><th></th>
+              </tr>
+            </thead>
+            <tbody id="tbCampaigns"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ═══════ PAGE: RESULTS ═══════ -->
+      <div id="pg-results" class="page">
+        <div class="stats-grid">
+          <div class="stat-card c-blue">
+            <div class="s-icon">📦</div>
+            <div class="s-label">Tổng Leads/Đơn</div>
+            <div class="s-value" id="sr-total">0</div>
+            <div class="s-change up">Tất cả</div>
+          </div>
+          <div class="stat-card c-green">
+            <div class="s-icon">✅</div>
+            <div class="s-label">Đã Chốt</div>
+            <div class="s-value" id="sr-conv">0</div>
+            <div class="s-change up" id="sr-rate">— tỷ lệ</div>
+          </div>
+          <div class="stat-card c-orange">
+            <div class="s-icon">⏳</div>
+            <div class="s-label">Đang Xử Lý</div>
+            <div class="s-value" id="sr-pend">0</div>
+            <div class="s-change down">Cần follow-up</div>
+          </div>
+          <div class="stat-card c-purple">
+            <div class="s-icon">💰</div>
+            <div class="s-label">Doanh Thu (Est.)</div>
+            <div class="s-value" id="sr-rev">0<span class="unit">tr</span></div>
+            <div class="s-change up">Từ đơn đã chốt</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px">
+          <div class="chart-card">
+            <div class="chart-hd"><div class="chart-title">Kết Quả Theo Ngày</div><div class="chart-meta">7 ngày gần nhất</div></div>
+            <canvas class="chart" id="chartResults"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="chart-hd"><div class="chart-title">Chi Phí Ads</div><div class="chart-meta">7 ngày gần nhất</div></div>
+            <canvas class="chart" id="chartSpend"></canvas>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <div class="table-toolbar">
+            <div class="search-box">🔍 <input type="text" placeholder="Tìm khách hàng, SĐT..." oninput="filterResults(this.value)"></div>
+            <div class="chip-row">
+              <button class="chip active" onclick="setResultFilter('all',this)">Tất cả</button>
+              <button class="chip" onclick="setResultFilter('new',this)">Mới</button>
+              <button class="chip" onclick="setResultFilter('contacted',this)">Đã LH</button>
+              <button class="chip active green" onclick="setResultFilter('converted',this)">Đã Chốt</button>
+              <button class="chip active red" onclick="setResultFilter('lost',this)">Thất Bại</button>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Khách Hàng</th><th>SĐT</th><th>Nguồn Page</th>
+                <th>Chiến Dịch</th><th>Ngày</th>
+                <th class="r">Giá Trị</th><th>Sale PIC</th>
+                <th>Trạng Thái</th><th>Ghi Chú</th><th></th>
+              </tr>
+            </thead>
+            <tbody id="tbResults"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ═══════ PAGE: REPORTS ═══════ -->
+      <div id="pg-reports" class="page">
+        <div class="kpi-grid">
+          <div class="kpi-block">
+            <div class="kpi-label">ROAS Tháng Này</div>
+            <div class="kpi-val val-blue" id="rp-roas">—</div>
+            <div class="kpi-desc">Doanh thu ước tính / Tổng chi phí ads</div>
+          </div>
+          <div class="kpi-block">
+            <div class="kpi-label">Tỷ Lệ Chốt Deal</div>
+            <div class="kpi-val val-green" id="rp-close">—</div>
+            <div class="kpi-desc">Leads đã chốt / Tổng leads nhận</div>
+          </div>
+          <div class="kpi-block">
+            <div class="kpi-label">CPA Trung Bình</div>
+            <div class="kpi-val" style="color:var(--purple)" id="rp-cpa">—</div>
+            <div class="kpi-desc">Chi phí trung bình để có 1 kết quả</div>
+          </div>
+        </div>
+        <div class="section-hd">
+          <div>
+            <div class="section-title">🏆 Xếp Hạng Pages Theo Hiệu Quả</div>
+            <div class="section-sub">Sắp xếp theo ROAS — Tháng hiện tại</div>
+          </div>
+          <div class="section-actions">
+            <button class="btn btn-ghost btn-sm" onclick="exportCSV()">⬇ Xuất Báo Cáo CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap" style="margin-bottom:24px">
+          <div class="rank-row rank-head">
+            <div>#</div><div>Page</div><div class="r">Chi Phí</div>
+            <div class="r">KQ</div><div class="r">CPA</div><div class="r">ROAS</div>
+          </div>
+          <div id="rankList"></div>
+        </div>
+        <div class="section-hd">
+          <div>
+            <div class="section-title">📊 Hiệu Suất Chi Tiết Theo Chiến Dịch</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Chiến Dịch</th><th>Page</th><th>Mục Tiêu</th>
+                <th class="r">Chi Phí</th><th class="r">Reach</th>
+                <th class="r">Clicks</th><th class="r">CTR</th>
+                <th class="r">KQ</th><th class="r">CPA</th><th>Đánh Giá</th>
+              </tr>
+            </thead>
+            <tbody id="tbReport"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ═══════ PAGE: ADMIN ═══════ -->
+      <div id="pg-admin" class="page">
+        <div class="admin-alert">
+          <span class="admin-badge">🛡 ADMIN</span>
+          <div class="admin-alert-text">Khu vực quản trị — Nhập dữ liệu, duyệt thông số & cấu hình hệ thống</div>
+          <button class="btn btn-ghost btn-sm" onclick="lockAdmin()">🔒 Khoá</button>
+        </div>
+
+        <div class="admin-tabs">
+          <div class="admin-tab active" onclick="setAdminTab('pending',this)">📋 Duyệt Dữ Liệu</div>
+          <div class="admin-tab" onclick="setAdminTab('input',this)">✏️ Nhập Thủ Công</div>
+          <div class="admin-tab" onclick="setAdminTab('bulk',this)">📥 Import Hàng Loạt</div>
+          <div class="admin-tab" onclick="setAdminTab('users',this)">👥 Nhân Sự Sale</div>
+          <div class="admin-tab" onclick="setAdminTab('config',this)">⚙️ Cấu Hình</div>
+          <div class="admin-tab" onclick="setAdminTab('log',this)">📝 Nhật Ký</div>
+        </div>
+
+        <!-- ── Duyệt Dữ Liệu ── -->
+        <div id="adm-pending" class="admin-sub active">
+          <div class="stats-grid" style="grid-template-columns:repeat(4,1fr)">
+            <div class="stat-card c-orange"><div class="s-icon">⏳</div><div class="s-label">Chờ Duyệt</div><div class="s-value" id="adm-pnd-count">0</div><div class="s-change neu">Cần review</div></div>
+            <div class="stat-card c-green"><div class="s-icon">✅</div><div class="s-label">Đã Duyệt</div><div class="s-value" id="adm-apv-count">0</div><div class="s-change up">Tổng lịch sử</div></div>
+            <div class="stat-card c-purple"><div class="s-icon">📊</div><div class="s-label">Tổng Entries</div><div class="s-value" id="adm-entries">0</div><div class="s-change neu">Pages+Campaigns+Leads</div></div>
+            <div class="stat-card c-blue"><div class="s-icon">👥</div><div class="s-label">Nhân Sự</div><div class="s-value" id="adm-staff">0</div><div class="s-change neu">Sale đang hoạt động</div></div>
+          </div>
+          <div class="a2col">
+            <div class="a-panel">
+              <div class="a-panel-hd">
+                <div class="a-panel-title">⏳ Hàng Chờ Duyệt</div>
+                <button class="btn btn-green btn-sm" onclick="approveAll()">✅ Duyệt Tất Cả</button>
+              </div>
+              <div class="a-panel-body" id="pendingList" style="max-height:380px;overflow-y:auto;padding:0 20px"></div>
+            </div>
+            <div class="a-panel">
+              <div class="a-panel-hd">
+                <div class="a-panel-title">⚡ Chỉnh Sửa Nhanh Campaign</div>
+                <span style="font-size:11.5px;color:var(--text-muted)">Áp dụng trực tiếp</span>
+              </div>
+              <div class="a-panel-body">
+                <div class="field" style="margin-bottom:14px">
+                  <label>Chọn Chiến Dịch</label>
+                  <select id="adm-cp-sel" onchange="loadCpEdit(this.value)"></select>
+                </div>
+                <div id="adm-cp-form"><div style="text-align:center;padding:28px;color:var(--text-muted);font-size:13px">← Chọn chiến dịch để chỉnh sửa số liệu</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="a-panel">
+            <div class="a-panel-hd"><div class="a-panel-title">✅ Lịch Sử Đã Duyệt</div></div>
+            <div style="padding:0 20px;max-height:260px;overflow-y:auto" id="approvedList"></div>
+          </div>
+        </div>
+
+        <!-- ── Nhập Thủ Công ── -->
+        <div id="adm-input" class="admin-sub">
+          <div class="a2col">
+            <div class="a-panel">
+              <div class="a-panel-hd"><div class="a-panel-title">💵 Nhập Chi Phí & Chỉ Số Campaign</div></div>
+              <div class="a-panel-body" style="display:flex;flex-direction:column;gap:14px">
+                <div class="field"><label>Chiến Dịch</label><select id="mi-cp"></select></div>
+                <div class="field-row">
+                  <div class="field"><label>Chi Phí (₫)</label><input type="number" id="mi-spend" placeholder="8400000"></div>
+                  <div class="field"><label>Ngày Áp Dụng</label><input type="date" id="mi-date"></div>
+                </div>
+                <div class="field-row">
+                  <div class="field"><label>Reach</label><input type="number" id="mi-reach" placeholder="24500"></div>
+                  <div class="field"><label>Impressions</label><input type="number" id="mi-imp" placeholder="68000"></div>
+                </div>
+                <div class="field-row">
+                  <div class="field"><label>Clicks</label><input type="number" id="mi-clicks" placeholder="1820"></div>
+                  <div class="field"><label>Kết Quả</label><input type="number" id="mi-results" placeholder="18"></div>
+                </div>
+                <div class="field"><label>Ghi Chú Admin</label><input type="text" id="mi-note" placeholder="Ví dụ: Số liệu từ Ads Manager ngày 10/6"></div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                  <button class="btn btn-ghost" onclick="submitMetrics(true)">⚡ Áp Dụng Ngay</button>
+                  <button class="btn btn-primary" onclick="submitMetrics(false)">📋 Đưa Vào Hàng Chờ</button>
+                </div>
+              </div>
+            </div>
+            <div class="a-panel">
+              <div class="a-panel-hd"><div class="a-panel-title">📄 Cập Nhật Ngân Sách & Chi Phí Page</div></div>
+              <div class="a-panel-body" style="display:flex;flex-direction:column;gap:14px">
+                <div class="field"><label>Page</label><select id="mi-page"></select></div>
+                <div class="field-row">
+                  <div class="field"><label>Budget/Ngày (₫)</label><input type="number" id="mi-pg-budget" placeholder="2000000"></div>
+                  <div class="field"><label>Chi Phí Tháng (₫)</label><input type="number" id="mi-pg-spend" placeholder="22800000"></div>
+                </div>
+                <div class="field"><label>Tổng Kết Quả Tháng</label><input type="number" id="mi-pg-results" placeholder="48"></div>
+                <div class="field"><label>Lý Do Cập Nhật</label><textarea id="mi-pg-reason" placeholder="VD: Tăng budget do hiệu quả tốt, campaign mới bắt đầu..."></textarea></div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                  <button class="btn btn-ghost" onclick="submitPageUpdate(true)">⚡ Áp Dụng Ngay</button>
+                  <button class="btn btn-primary" onclick="submitPageUpdate(false)">📋 Đưa Vào Hàng Chờ</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Import Hàng Loạt ── -->
+        <div id="adm-bulk" class="admin-sub">
+          <div class="a-panel">
+            <div class="a-panel-hd">
+              <div class="a-panel-title">📥 Import Leads / Kết Quả Hàng Loạt</div>
+              <span style="font-size:12px;color:var(--text-muted)">Paste CSV từ Excel/Google Sheets</span>
+            </div>
+            <div class="a-panel-body" style="display:flex;flex-direction:column;gap:14px">
+              <div style="background:rgba(79,142,247,.07);border:1px solid rgba(79,142,247,.2);border-radius:8px;padding:12px 14px;font-size:12.5px;color:var(--text-sec)">
+                <strong style="color:var(--blue)">Định dạng mỗi dòng:</strong> Tên KH, Số điện thoại, Tên Campaign (một phần), Giá trị (₫), Sale PIC
+              </div>
+              <div class="field">
+                <label>Paste Dữ Liệu Tại Đây</label>
+                <textarea id="bulk-data" rows="8" placeholder="Nguyễn Văn A, 0901234567, Remarketing M Hotel, 4500000, Minh Tú&#10;Trần Thị B, 0912345678, Lead Gen Villa, 8200000, Hoa Ly&#10;Lê Văn C, 0923456789, Flash Sale, 3200000, Quang"></textarea>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                <button class="btn btn-ghost" onclick="previewBulk()">👁 Preview Dữ Liệu</button>
+                <button class="btn btn-primary" onclick="importBulk()">📥 Import Tất Cả → Hàng Chờ</button>
+              </div>
+              <div id="bulk-preview"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Nhân Sự Sale ── -->
+        <div id="adm-users" class="admin-sub">
+          <div class="a2col">
+            <div class="a-panel">
+              <div class="a-panel-hd">
+                <div class="a-panel-title">👥 Danh Sách Sale</div>
+                <button class="btn btn-primary btn-sm" onclick="openAddUser()">＋ Thêm Sale</button>
+              </div>
+              <div style="padding:0 20px" id="staffList"></div>
+            </div>
+            <div class="a-panel">
+              <div class="a-panel-hd"><div class="a-panel-title">🏆 Hiệu Suất Từng Sale</div></div>
+              <div style="padding:0 20px" id="salePerfList"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Cấu Hình ── -->
+        <div id="adm-config" class="admin-sub">
+          <div class="a2col">
+            <div class="a-panel">
+              <div class="a-panel-hd"><div class="a-panel-title">🎛 Cài Đặt Hệ Thống</div></div>
+              <div class="a-panel-body">
+                <div class="cfg-row">
+                  <div class="cfg-info"><div class="cfg-label">Tự Động Duyệt Lead Mới</div><div class="cfg-desc">Lead từ ads vào thẳng DB, không cần admin duyệt</div></div>
+                  <label class="toggle"><input type="checkbox" id="cfg-auto"><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+                </div>
+                <div class="cfg-row">
+                  <div class="cfg-info"><div class="cfg-label">Thông Báo Lead Mới</div><div class="cfg-desc">Badge đỏ trên sidebar khi có lead chờ</div></div>
+                  <label class="toggle"><input type="checkbox" id="cfg-notify" checked><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+                </div>
+                <div class="cfg-row">
+                  <div class="cfg-info"><div class="cfg-label">Yêu Cầu Duyệt Khi Xoá</div><div class="cfg-desc">Sale không tự xoá được data</div></div>
+                  <label class="toggle"><input type="checkbox" id="cfg-del" checked><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+                </div>
+                <div class="cfg-row">
+                  <div class="cfg-info"><div class="cfg-label">Ngưỡng CPA Cảnh Báo</div><div class="cfg-desc">Flag ⚠️ khi vượt mức này</div></div>
+                  <input type="number" id="cfg-cpa" value="500000" style="width:120px;background:var(--bg-panel);border:1px solid var(--border);border-radius:8px;padding:7px 10px;color:var(--text-pri);font-family:inherit;font-size:13px;text-align:right">
+                </div>
+                <div class="cfg-row">
+                  <div class="cfg-info"><div class="cfg-label">ROAS Tối Thiểu Mục Tiêu</div><div class="cfg-desc">Dưới mức này đánh dấu ⚠️</div></div>
+                  <input type="number" id="cfg-roas" value="1.5" step="0.1" style="width:80px;background:var(--bg-panel);border:1px solid var(--border);border-radius:8px;padding:7px 10px;color:var(--text-pri);font-family:inherit;font-size:13px;text-align:right">
+                </div>
+                <div style="margin-top:18px"><button class="btn btn-primary" style="width:100%" onclick="saveConfig()">💾 Lưu Cấu Hình</button></div>
+              </div>
+            </div>
+            <div class="a-panel">
+              <div class="a-panel-hd"><div class="a-panel-title">🔐 Bảo Mật & Dữ Liệu</div></div>
+              <div class="a-panel-body" style="display:flex;flex-direction:column;gap:16px">
+                <div class="field"><label>PIN Admin Mới (4 chữ số)</label><input type="password" id="new-pin" maxlength="4" placeholder="••••" style="letter-spacing:.4em;font-size:22px;text-align:center"></div>
+                <div class="field"><label>Xác Nhận PIN</label><input type="password" id="cfm-pin" maxlength="4" placeholder="••••" style="letter-spacing:.4em;font-size:22px;text-align:center"></div>
+                <button class="btn btn-primary" onclick="changePin()">🔑 Đổi PIN Admin</button>
+                <div style="border-top:1px solid var(--border);padding-top:18px;margin-top:6px">
+                  <div style="font-size:12px;font-weight:700;color:var(--red);letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px">⚠ Vùng Nguy Hiểm</div>
+                  <button class="btn btn-danger" style="width:100%;margin-bottom:8px" onclick="resetAllData()">🗑 Reset Toàn Bộ Dữ Liệu</button>
+                  <button class="btn btn-ghost" style="width:100%" onclick="exportAllJSON()">📤 Export Backup JSON</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Nhật Ký ── -->
+        <div id="adm-log" class="admin-sub">
+          <div class="a-panel">
+            <div class="a-panel-hd">
+              <div class="a-panel-title">📝 Nhật Ký Hoạt Động</div>
+              <button class="btn btn-ghost btn-sm" onclick="clearLog()">🗑 Xoá Log</button>
+            </div>
+            <div style="padding:0 20px;max-height:560px;overflow-y:auto" id="logList"></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </main>
+</div>
+
+<!-- ════════ MODAL: THÊM PAGE ════════ -->
+<div class="modal-overlay" id="mPage">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title">📄 Thêm Facebook Page</div><div class="modal-close" onclick="closeModal('mPage')">✕</div></div>
+    <div class="modal-body">
+      <div class="field"><label>Tên Page</label><input type="text" id="mp-name" placeholder="VD: M Hotel Đà Nẵng Official"></div>
+      <div class="field-row">
+        <div class="field"><label>Page ID</label><input type="text" id="mp-pid" placeholder="100064xxxxxx"></div>
+        <div class="field"><label>Danh Mục</label>
+          <select id="mp-cat">
+            <option>Du Lịch / Khách Sạn</option><option>Hàng Không</option><option>Ăn Uống & Nhà Hàng</option>
+            <option>Thời Trang</option><option>Bất Động Sản</option><option>Giáo Dục</option><option>Khác</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Ngân Sách/Ngày (₫)</label><input type="number" id="mp-budget" placeholder="500000"></div>
+        <div class="field"><label>Trạng Thái</label>
+          <select id="mp-status"><option value="active">Đang Chạy</option><option value="paused">Tạm Dừng</option><option value="draft">Nháp</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('mPage')">Huỷ</button>
+      <button class="btn btn-primary" onclick="savePage()">💾 Lưu Page</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ MODAL: THÊM CAMPAIGN ════════ -->
+<div class="modal-overlay" id="mCampaign">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title">🎯 Thêm Chiến Dịch</div><div class="modal-close" onclick="closeModal('mCampaign')">✕</div></div>
+    <div class="modal-body">
+      <div class="field"><label>Tên Chiến Dịch</label><input type="text" id="mc-name" placeholder="VD: Remarketing M Hotel T6/2025"></div>
+      <div class="field-row">
+        <div class="field"><label>Page</label><select id="mc-page"></select></div>
+        <div class="field"><label>Mục Tiêu</label>
+          <select id="mc-obj">
+            <option value="CONVERSIONS">Chuyển Đổi</option><option value="LEAD_GENERATION">Lead Generation</option>
+            <option value="TRAFFIC">Traffic</option><option value="BRAND_AWARENESS">Brand Awareness</option><option value="REACH">Reach</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Ngân Sách (₫)</label><input type="number" id="mc-budget" placeholder="2000000"></div>
+        <div class="field"><label>Ngày Bắt Đầu</label><input type="date" id="mc-start"></div>
+      </div>
+      <div class="field"><label>Ghi Chú</label><textarea id="mc-note" placeholder="Mô tả target audience, sản phẩm quảng cáo..."></textarea></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('mCampaign')">Huỷ</button>
+      <button class="btn btn-primary" onclick="saveCampaign()">💾 Lưu Chiến Dịch</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ MODAL: THÊM KẾT QUẢ ════════ -->
+<div class="modal-overlay" id="mResult">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title">📦 Thêm Lead / Kết Quả</div><div class="modal-close" onclick="closeModal('mResult')">✕</div></div>
+    <div class="modal-body">
+      <div class="field-row">
+        <div class="field"><label>Tên Khách Hàng</label><input type="text" id="mr-name" placeholder="Nguyễn Văn A"></div>
+        <div class="field"><label>Số Điện Thoại</label><input type="text" id="mr-phone" placeholder="0901234567"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Chiến Dịch Nguồn</label><select id="mr-cp"></select></div>
+        <div class="field"><label>Giá Trị Đơn (₫)</label><input type="number" id="mr-val" placeholder="5000000"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Sale Phụ Trách</label><input type="text" id="mr-pic" placeholder="Tên sale" list="salesList"></div>
+        <div class="field"><label>Trạng Thái</label>
+          <select id="mr-status">
+            <option value="new">Mới</option><option value="contacted">Đã Liên Hệ</option>
+            <option value="converted">Đã Chốt</option><option value="lost">Thất Bại</option>
+          </select>
+        </div>
+      </div>
+      <div class="field"><label>Ghi Chú</label><textarea id="mr-note" placeholder="Nhu cầu, yêu cầu đặc biệt, lịch hẹn..."></textarea></div>
+      <datalist id="salesList"></datalist>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('mResult')">Huỷ</button>
+      <button class="btn btn-primary" onclick="saveResult()">💾 Lưu Kết Quả</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ MODAL: THÊM USER ════════ -->
+<div class="modal-overlay" id="mUser">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title">👤 Thêm Nhân Sự Sale</div><div class="modal-close" onclick="closeModal('mUser')">✕</div></div>
+    <div class="modal-body">
+      <div class="field-row">
+        <div class="field"><label>Họ Tên</label><input type="text" id="mu-name" placeholder="Nguyễn Thị Hoa Ly"></div>
+        <div class="field"><label>Biệt Danh / Tên Gọi</label><input type="text" id="mu-alias" placeholder="Hoa Ly"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Số Điện Thoại</label><input type="text" id="mu-phone" placeholder="0901234567"></div>
+        <div class="field"><label>Vai Trò</label>
+          <select id="mu-role"><option value="sale">Sale</option><option value="leader">Sale Leader</option><option value="admin">Admin</option></select>
+        </div>
+      </div>
+      <div class="field"><label>Pages Phụ Trách (giữ Ctrl để chọn nhiều)</label><select id="mu-pages" multiple style="min-height:100px"></select></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('mUser')">Huỷ</button>
+      <button class="btn btn-primary" onclick="saveUser()">💾 Thêm Sale</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ PIN LOGIN ════════ -->
+<div class="pin-overlay" id="pinOverlay">
+  <div class="pin-box">
+    <div class="pin-logo">
+      <div class="pin-logo-icon">🛡️</div>
+      <div class="pin-logo-title">Admin Access</div>
+      <div class="pin-logo-sub">Nhập PIN 4 số để truy cập</div>
+    </div>
+    <div class="pin-error" id="pinErr">❌ PIN không đúng — Thử lại!</div>
+    <div class="pin-dots" id="pinDots">
+      <div class="pin-dot" id="pd0"></div><div class="pin-dot" id="pd1"></div>
+      <div class="pin-dot" id="pd2"></div><div class="pin-dot" id="pd3"></div>
+    </div>
+    <div class="numpad">
+      <div class="num-key" onclick="pk('1')">1</div><div class="num-key" onclick="pk('2')">2</div><div class="num-key" onclick="pk('3')">3</div>
+      <div class="num-key" onclick="pk('4')">4</div><div class="num-key" onclick="pk('5')">5</div><div class="num-key" onclick="pk('6')">6</div>
+      <div class="num-key" onclick="pk('7')">7</div><div class="num-key" onclick="pk('8')">8</div><div class="num-key" onclick="pk('9')">9</div>
+      <div class="num-key clr" onclick="pb()">⌫</div><div class="num-key" onclick="pk('0')">0</div><div class="num-key ok" onclick="ps()">✓</div>
+    </div>
+    <div class="pin-back" onclick="closePinLogin()">← Quay lại</div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+// ════════════════════════════════════════════════════════
+// DATA STORE
+// ════════════════════════════════════════════════════════
+let DB = {
+  pages: [], campaigns: [], results: [],
+  pending: [], approved: [], users: [], logs: [],
+  config: { autoApprove:false, notify:true, delApproval:true, cpaThreshold:500000, minRoas:1.5 }
+};
+
+function loadDB() {
+  try {
+    const raw = localStorage.getItem('adsCommand_v2');
+    if (raw) DB = JSON.parse(raw);
+    else seedDemo();
+  } catch(e) { seedDemo(); }
+}
+
+function saveDB() {
+  try { localStorage.setItem('adsCommand_v2', JSON.stringify(DB)); } catch(e) {}
+}
+
+function seedDemo() {
+  DB.pages = [
+    { id:'pg1', name:'M Hotel Đà Nẵng', pid:'100064123456', cat:'Du Lịch / Khách Sạn', budget:1500000, spend:22800000, results:48, status:'active' },
+    { id:'pg2', name:'Minawa Kênh Gà', pid:'100064789012', cat:'Du Lịch / Khách Sạn', budget:800000, spend:14200000, results:31, status:'active' },
+    { id:'pg3', name:'Bliss Tam Cốc', pid:'100064345678', cat:'Du Lịch / Khách Sạn', budget:600000, spend:9500000, results:22, status:'active' },
+    { id:'pg4', name:'Vietnam Airlines Partner', pid:'100064901234', cat:'Hàng Không', budget:2000000, spend:38400000, results:95, status:'active' },
+    { id:'pg5', name:'Quan Lạn Pearl Resort', pid:'100064567890', cat:'Du Lịch / Khách Sạn', budget:500000, spend:7200000, results:16, status:'paused' },
+    { id:'pg6', name:'Centara Mirage Quy Nhon', pid:'100064234567', cat:'Du Lịch / Khách Sạn', budget:1200000, spend:18600000, results:42, status:'active' },
+  ];
+  DB.campaigns = [
+    { id:'cp1', name:'Remarketing M Hotel - T6', pgId:'pg1', obj:'CONVERSIONS',    budget:3000000, spend:8400000,  reach:24500, clicks:1820, results:18, status:'active',  start:'2025-06-01', note:'' },
+    { id:'cp2', name:'Lead Gen Villa Package',   pgId:'pg2', obj:'LEAD_GENERATION', budget:2000000, spend:5800000,  reach:18200, clicks:940,  results:15, status:'active',  start:'2025-06-03', note:'' },
+    { id:'cp3', name:'Brand Awareness Bliss',    pgId:'pg3', obj:'BRAND_AWARENESS', budget:1500000, spend:4200000,  reach:62000, clicks:1240, results:8,  status:'paused',  start:'2025-05-20', note:'' },
+    { id:'cp4', name:'Vé Máy Bay Hè 2025',       pgId:'pg4', obj:'TRAFFIC',         budget:5000000, spend:14200000, reach:88000, clicks:6800, results:45, status:'active',  start:'2025-06-05', note:'' },
+    { id:'cp5', name:'Combo Đảo Quan Lạn',       pgId:'pg5', obj:'CONVERSIONS',    budget:1200000, spend:3600000,  reach:12400, clicks:620,  results:10, status:'paused',  start:'2025-05-15', note:'' },
+    { id:'cp6', name:'Flash Sale Centara T6',    pgId:'pg6', obj:'CONVERSIONS',    budget:3500000, spend:9200000,  reach:31000, clicks:2400, results:28, status:'active',  start:'2025-06-08', note:'' },
+  ];
+  DB.results = [
+    { id:'rs1', name:'Nguyễn Thị Lan',  phone:'0901234567', cpId:'cp1', val:4500000, pic:'Minh Tú',  status:'converted', note:'Đặt Superior 3 đêm',      date:'2025-06-10' },
+    { id:'rs2', name:'Trần Văn Hùng',   phone:'0912345678', cpId:'cp2', val:8200000, pic:'Hoa Ly',   status:'contacted', note:'Hỏi villa 4 người',       date:'2025-06-11' },
+    { id:'rs3', name:'Phạm Thị Mai',    phone:'0923456789', cpId:'cp4', val:2800000, pic:'Quang',    status:'new',       note:'',                         date:'2025-06-12' },
+    { id:'rs4', name:'Lê Minh Đức',     phone:'0934567890', cpId:'cp6', val:6500000, pic:'Minh Tú',  status:'converted', note:'Booking trực tiếp',        date:'2025-06-09' },
+    { id:'rs5', name:'Hoàng Thị Thu',   phone:'0945678901', cpId:'cp1', val:3200000, pic:'Hoa Ly',   status:'lost',      note:'Chọn chỗ khác',            date:'2025-06-08' },
+    { id:'rs6', name:'Võ Văn Nam',      phone:'0956789012', cpId:'cp3', val:5100000, pic:'Quang',    status:'contacted', note:'Cần confirm nhóm 10 người', date:'2025-06-13' },
+    { id:'rs7', name:'Đặng Thị Hương',  phone:'0967890123', cpId:'cp5', val:9800000, pic:'Minh Tú',  status:'new',       note:'',                         date:'2025-06-14' },
+    { id:'rs8', name:'Bùi Văn Khoa',    phone:'0978901234', cpId:'cp6', val:7200000, pic:'Hoa Ly',   status:'converted', note:'Ocean view room',           date:'2025-06-07' },
+    { id:'rs9', name:'Ngô Thị Bảo',     phone:'0989012345', cpId:'cp2', val:12000000,pic:'Minh Tú',  status:'converted', note:'Honeymoon package',         date:'2025-06-06' },
+    { id:'rs10',name:'Đinh Quang Khải', phone:'0990123456', cpId:'cp4', val:1800000, pic:'Quang',    status:'new',       note:'',                         date:'2025-06-15' },
+  ];
+  DB.users = [
+    { id:'u1', name:'Nguyễn Thị Hoa Ly', alias:'Hoa Ly', phone:'0901111111', role:'leader', pages:['pg1','pg3','pg6'] },
+    { id:'u2', name:'Trần Văn Minh Tú',  alias:'Minh Tú', phone:'0902222222', role:'sale',  pages:['pg2','pg5'] },
+    { id:'u3', name:'Lê Quang Anh',      alias:'Quang',   phone:'0903333333', role:'sale',  pages:['pg4'] },
+  ];
+  DB.logs = [
+    { color:'green',  mod:'Hệ Thống', text:'ADS COMMAND v2.0 khởi động thành công',      time: ftime() },
+    { color:'blue',   mod:'Data',     text:'Seed demo data: 6 pages, 6 campaigns, 10 leads', time: ftime() },
+    { color:'purple', mod:'Admin',    text:'PIN mặc định: <strong>1234</strong> — Đổi ngay trong Cấu Hình', time: ftime() },
+  ];
+  DB.config = { autoApprove:false, notify:true, delApproval:true, cpaThreshold:500000, minRoas:1.5 };
+  saveDB();
+}
+
+// ════════════════════════════════════════════════════════
+// NAV
+// ════════════════════════════════════════════════════════
+const PAGE_META = {
+  pages:     { title:'Pages',             addLabel:'＋ Thêm Page',      modal:'mPage'    },
+  campaigns: { title:'Chiến Dịch',        addLabel:'＋ Thêm Chiến Dịch', modal:'mCampaign' },
+  results:   { title:'Kết Quả / Leads',   addLabel:'＋ Thêm Lead',       modal:'mResult'  },
+  reports:   { title:'Báo Cáo',           addLabel:null                },
+  admin:     { title:'Admin Panel',        addLabel:null                },
+};
+let curPage = 'pages';
+let adminUnlocked = false;
+
+function navTo(page, el) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (el) el.classList.add('active');
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('pg-' + page).classList.add('active');
+  curPage = page;
+  const meta = PAGE_META[page];
+  document.getElementById('topTitle').textContent = meta.title;
+  const btn = document.getElementById('btnAdd');
+  if (meta.addLabel) { btn.style.display=''; btn.innerHTML = meta.addLabel; }
+  else btn.style.display = 'none';
+  renderPage(page);
+}
+
+function openAddModal() {
+  const meta = PAGE_META[curPage];
+  if (!meta || !meta.modal) return;
+  if (curPage === 'campaigns') populateCpPageSel();
+  if (curPage === 'results') { populateRsCpSel(); populateSalesDL(); }
+  openModal(meta.modal);
+}
+
+// ════════════════════════════════════════════════════════
+// MODAL
+// ════════════════════════════════════════════════════════
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', e => { if (e.target === el) el.classList.remove('open'); });
+});
+
+// ════════════════════════════════════════════════════════
+// PIN LOGIN
+// ════════════════════════════════════════════════════════
+let pinBuf = '';
+function getPin() { return localStorage.getItem('adminPIN') || '1234'; }
+
+function openPinLogin() {
+  if (adminUnlocked) { navTo('admin', document.getElementById('nav-admin')); return; }
+  pinBuf = ''; updateDots();
+  document.getElementById('pinErr').classList.remove('show');
+  document.getElementById('pinOverlay').classList.add('open');
+}
+function closePinLogin() { document.getElementById('pinOverlay').classList.remove('open'); }
+
+function pk(k) { if (pinBuf.length >= 4) return; pinBuf += k; updateDots(); if (pinBuf.length === 4) setTimeout(ps, 250); }
+function pb() { pinBuf = pinBuf.slice(0,-1); updateDots(); }
+function updateDots() { for (let i=0;i<4;i++) { const d = document.getElementById('pd'+i); d.classList.toggle('filled', i < pinBuf.length); } }
+
+function ps() {
+  if (pinBuf === getPin()) {
+    adminUnlocked = true;
+    closePinLogin();
+    navTo('admin', document.getElementById('nav-admin'));
+    addLog('green','Admin','Đăng nhập Admin Panel thành công');
+    renderAdmin();
+  } else {
+    document.getElementById('pinErr').classList.add('show');
+    pinBuf = ''; updateDots();
+    setTimeout(() => document.getElementById('pinErr').classList.remove('show'), 2500);
+  }
+}
+
+function lockAdmin() {
+  adminUnlocked = false;
+  addLog('orange','Admin','Admin Panel đã được khoá');
+  navTo('pages', document.getElementById('nav-pages'));
+}
+
+// ════════════════════════════════════════════════════════
+// PAGES CRUD
+// ════════════════════════════════════════════════════════
+let pageFilter = 'all', pageSearch = '';
+
+function savePage() {
+  const name   = v('mp-name');
+  const pid    = v('mp-pid');
+  const cat    = v('mp-cat');
+  const budget = n('mp-budget');
+  const status = v('mp-status');
+  if (!name) { toast('Vui lòng nhập tên page','error'); return; }
+  DB.pages.push({ id:'pg'+Date.now(), name, pid, cat, budget, spend:0, results:0, status });
+  addLog('blue','Pages',`Thêm page mới: <strong>${name}</strong>`);
+  saveDB(); closeModal('mPage'); clearFields(['mp-name','mp-pid','mp-budget']); renderAll();
+  toast('✅ Đã thêm page: '+name,'success');
+}
+
+function deletePage(id) {
+  const pg = DB.pages.find(p=>p.id===id);
+  if (!confirm(`Xoá page "${pg?.name}"?`)) return;
+  DB.pages = DB.pages.filter(p=>p.id!==id);
+  DB.campaigns = DB.campaigns.filter(c=>c.pgId!==id);
+  addLog('red','Pages',`Đã xoá page: <strong>${pg?.name}</strong>`);
+  saveDB(); renderAll(); toast('🗑 Đã xoá page','');
+}
+
+function togglePage(id) {
+  const pg = DB.pages.find(p=>p.id===id);
+  if (!pg) return;
+  pg.status = pg.status==='active'?'paused':'active';
+  addLog(pg.status==='active'?'green':'orange','Pages',`${pg.status==='active'?'Bật':'Tắt'} page: <strong>${pg.name}</strong>`);
+  saveDB(); renderAll();
+}
+
+function setPageFilter(s, el) {
+  pageFilter = s;
+  document.querySelectorAll('#pg-pages .chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  renderPagesTable();
+}
+function filterPages(q) { pageSearch = q.toLowerCase(); renderPagesTable(); }
+
+function renderPagesTable() {
+  let list = DB.pages;
+  if (pageFilter !== 'all') list = list.filter(p=>p.status===pageFilter);
+  if (pageSearch) list = list.filter(p=>p.name.toLowerCase().includes(pageSearch));
+  const body = document.getElementById('tbPages');
+  if (!list.length) { body.innerHTML=`<tr><td colspan="9"><div class="empty"><div class="empty-icon">📄</div><div class="empty-msg">Chưa có page nào</div><div class="empty-sub">Nhấn "+ Thêm Mới" để bắt đầu</div></div></td></tr>`; return; }
+  body.innerHTML = list.map(p => {
+    const cpa   = p.results ? fmt0(p.spend/p.results/1000)+'k' : '—';
+    const inits = p.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    const pct   = p.budget ? Math.min(p.spend/(p.budget*30)*100,100) : 0;
+    return `<tr>
+      <td><div class="pg-info"><div class="pg-avatar">${inits}</div><div><div class="pg-name">${p.name}</div><div class="pg-sub">${p.pid||'—'}</div></div></div></td>
+      <td><span class="tag blue">${p.cat}</span></td>
+      <td><span class="mono">${fmt0(p.budget/1000)}k</span><div class="progress" style="margin-top:5px;width:80px"><div class="progress-fill ${pct>80?'orange':''}" style="width:${pct}%"></div></div></td>
+      <td class="r"><span class="mono val-blue">${fmtM(p.spend)}</span></td>
+      <td class="r"><span class="mono val-green">${p.results}</span></td>
+      <td class="r"><span class="mono">${cpa}</span></td>
+      <td>${statusBadge(p.status)}</td>
+      <td><label class="toggle" onclick="togglePage('${p.id}')"><input type="checkbox" ${p.status==='active'?'checked':''}><div class="toggle-track"></div><div class="toggle-thumb"></div></label></td>
+      <td><button class="btn btn-icon danger" onclick="deletePage('${p.id}')">🗑</button></td>
+    </tr>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════════════════
+// CAMPAIGNS CRUD
+// ════════════════════════════════════════════════════════
+let cpTab = 'all', cpSearch = '';
+const OBJ = { CONVERSIONS:'Chuyển Đổi', LEAD_GENERATION:'Lead Gen', TRAFFIC:'Traffic', BRAND_AWARENESS:'Brand', REACH:'Reach' };
+const OBJ_TAG = { CONVERSIONS:'blue', LEAD_GENERATION:'purple', TRAFFIC:'green', BRAND_AWARENESS:'orange', REACH:'cyan' };
+
+function populateCpPageSel() {
+  document.getElementById('mc-page').innerHTML = DB.pages.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+}
+
+function saveCampaign() {
+  const name = v('mc-name');
+  if (!name) { toast('Nhập tên chiến dịch','error'); return; }
+  DB.campaigns.push({ id:'cp'+Date.now(), name, pgId:v('mc-page'), obj:v('mc-obj'), budget:n('mc-budget'), spend:0, reach:0, clicks:0, results:0, status:'draft', start:v('mc-start'), note:v('mc-note') });
+  addLog('blue','Campaign',`Thêm chiến dịch: <strong>${name}</strong>`);
+  saveDB(); closeModal('mCampaign'); clearFields(['mc-name','mc-note']); renderAll();
+  toast('✅ Đã thêm chiến dịch: '+name,'success');
+}
+
+function deleteCampaign(id) {
+  const cp = DB.campaigns.find(c=>c.id===id);
+  if (!confirm(`Xoá chiến dịch "${cp?.name}"?`)) return;
+  DB.campaigns = DB.campaigns.filter(c=>c.id!==id);
+  addLog('red','Campaign',`Đã xoá campaign: <strong>${cp?.name}</strong>`);
+  saveDB(); renderAll(); toast('🗑 Đã xoá chiến dịch','');
+}
+
+function toggleCp(id) {
+  const cp = DB.campaigns.find(c=>c.id===id);
+  if (!cp) return;
+  cp.status = cp.status==='active'?'paused':'active';
+  saveDB(); renderAll();
+}
+
+function setCpTab(tab, el) {
+  cpTab = tab;
+  document.querySelectorAll('#pg-campaigns .tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderCampaignsTable();
+}
+function filterCampaigns(q) { cpSearch = q.toLowerCase(); renderCampaignsTable(); }
+
+function renderCampaignsTable() {
+  let list = DB.campaigns;
+  if (cpTab !== 'all') list = list.filter(c=>c.obj===cpTab);
+  if (cpSearch) list = list.filter(c=>c.name.toLowerCase().includes(cpSearch));
+  const body = document.getElementById('tbCampaigns');
+  if (!list.length) { body.innerHTML=`<tr><td colspan="12"><div class="empty"><div class="empty-icon">🎯</div><div class="empty-msg">Chưa có chiến dịch nào</div></div></td></tr>`; return; }
+  body.innerHTML = list.map(c => {
+    const pg  = DB.pages.find(p=>p.id===c.pgId);
+    const ctr = c.reach ? (c.clicks/c.reach*100).toFixed(2)+'%' : '—';
+    const cpa = c.results ? fmt0(c.spend/c.results/1000)+'k' : '—';
+    const pct = c.budget ? Math.min(c.spend/c.budget*100,100) : 0;
+    return `<tr>
+      <td><div style="font-weight:700;font-size:13.5px">${c.name}</div><div style="font-size:11px;color:var(--text-muted)">${c.start||'—'}</div></td>
+      <td style="font-size:12.5px;color:var(--text-sec)">${pg?.name||'—'}</td>
+      <td><span class="tag ${OBJ_TAG[c.obj]||''}">${OBJ[c.obj]||c.obj}</span></td>
+      <td class="r"><span class="mono">${fmt0(c.budget/1000)}k</span><div class="progress" style="margin-top:4px;width:70px"><div class="progress-fill ${pct>80?'orange':''}" style="width:${pct}%"></div></div></td>
+      <td class="r"><span class="mono val-blue">${fmtM(c.spend)}</span></td>
+      <td class="r"><span class="mono">${c.reach?(c.reach/1000).toFixed(0)+'k':'—'}</span></td>
+      <td class="r"><span class="mono">${(c.clicks||0).toLocaleString()}</span></td>
+      <td class="r"><span class="mono">${ctr}</span></td>
+      <td class="r"><span class="mono val-green">${c.results||'—'}</span></td>
+      <td class="r"><span class="mono">${cpa}</span></td>
+      <td>${statusBadge(c.status)}</td>
+      <td>
+        <div style="display:flex;gap:6px;align-items:center">
+          <label class="toggle" onclick="toggleCp('${c.id}')"><input type="checkbox" ${c.status==='active'?'checked':''}><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+          <button class="btn btn-icon danger" onclick="deleteCampaign('${c.id}')">🗑</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════════════════
+// RESULTS CRUD
+// ════════════════════════════════════════════════════════
+let rsFilter = 'all', rsSearch = '';
+// initialize with 'all' selected only
+const RS_STATUS = { new:'Mới', contacted:'Đã LH', converted:'Đã Chốt', lost:'Thất Bại' };
+
+function populateRsCpSel() {
+  document.getElementById('mr-cp').innerHTML = DB.campaigns.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+}
+function populateSalesDL() {
+  document.getElementById('salesList').innerHTML = DB.users.map(u=>`<option value="${u.alias}">`).join('');
+}
+
+function saveResult() {
+  const name = v('mr-name');
+  if (!name) { toast('Nhập tên khách hàng','error'); return; }
+  const today = new Date().toISOString().split('T')[0];
+  const cpId  = v('mr-cp');
+  DB.results.push({ id:'rs'+Date.now(), name, phone:v('mr-phone'), cpId, val:n('mr-val'), pic:v('mr-pic'), status:v('mr-status'), note:v('mr-note'), date:today });
+  const cp = DB.campaigns.find(c=>c.id===cpId);
+  if (cp) cp.results++;
+  addLog('green','Leads',`Lead mới: <strong>${name}</strong> · ${v('mr-pic')||'—'}`);
+  saveDB(); closeModal('mResult'); clearFields(['mr-name','mr-phone','mr-val','mr-pic','mr-note']); renderAll();
+  toast('✅ Đã thêm lead: '+name,'success');
+}
+
+function updateResultStatus(id, st) {
+  const r = DB.results.find(r=>r.id===id);
+  if (r) { r.status = st; saveDB(); renderAll(); }
+}
+
+function deleteResult(id) {
+  const r = DB.results.find(r=>r.id===id);
+  if (!confirm(`Xoá lead "${r?.name}"?`)) return;
+  DB.results = DB.results.filter(r=>r.id!==id);
+  saveDB(); renderAll(); toast('🗑 Đã xoá lead','');
+}
+
+function setResultFilter(s, el) {
+  rsFilter = s;
+  // chip color logic
+  document.querySelectorAll('#pg-results .chip').forEach(c => {
+    c.classList.remove('active');
+    c.style.cssText = '';
+  });
+  el.classList.add('active');
+  renderResultsTable();
+}
+function filterResults(q) { rsSearch = q.toLowerCase(); renderResultsTable(); }
+
+function renderResultsTable() {
+  let list = [...DB.results].sort((a,b)=>b.date.localeCompare(a.date));
+  if (rsFilter !== 'all') list = list.filter(r=>r.status===rsFilter);
+  if (rsSearch) list = list.filter(r=>r.name.toLowerCase().includes(rsSearch)||r.phone.includes(rsSearch));
+  const body = document.getElementById('tbResults');
+  if (!list.length) { body.innerHTML=`<tr><td colspan="10"><div class="empty"><div class="empty-icon">📦</div><div class="empty-msg">Không có kết quả nào</div></div></td></tr>`; return; }
+
+  const rsBadge = { new:'<span class="badge pending">Mới</span>', contacted:'<span class="badge paused">Đã LH</span>', converted:'<span class="badge active">Đã Chốt</span>', lost:'<span class="badge ended">Thất Bại</span>' };
+
+  body.innerHTML = list.map(r => {
+    const cp = DB.campaigns.find(c=>c.id===r.cpId);
+    const pg = cp ? DB.pages.find(p=>p.id===cp.pgId) : null;
+    return `<tr>
+      <td><div style="font-weight:700">${r.name}</div></td>
+      <td><span style="color:var(--cyan);font-family:'JetBrains Mono',monospace;font-size:12.5px">${r.phone||'—'}</span></td>
+      <td style="font-size:12px;color:var(--text-sec)">${pg?.name||'—'}</td>
+      <td style="font-size:12px;color:var(--text-sec);max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${cp?.name||'—'}</td>
+      <td style="font-size:12px;color:var(--text-muted)">${r.date}</td>
+      <td class="r"><span class="mono val-green">${r.val?(r.val/1000).toFixed(0)+'k':'—'}</span></td>
+      <td style="font-weight:600;font-size:13px">${r.pic||'—'}</td>
+      <td>
+        <select style="background:var(--bg-panel);border:1px solid var(--border);border-radius:6px;padding:5px 9px;color:var(--text-pri);font-family:inherit;font-size:12px;cursor:pointer" onchange="updateResultStatus('${r.id}',this.value)">
+          <option value="new" ${r.status==='new'?'selected':''}>Mới</option>
+          <option value="contacted" ${r.status==='contacted'?'selected':''}>Đã LH</option>
+          <option value="converted" ${r.status==='converted'?'selected':''}>Đã Chốt</option>
+          <option value="lost" ${r.status==='lost'?'selected':''}>Thất Bại</option>
+        </select>
+      </td>
+      <td style="font-size:12px;color:var(--text-muted);max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r.note||'—'}</td>
+      <td><button class="btn btn-icon danger" onclick="deleteResult('${r.id}')">🗑</button></td>
+    </tr>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════════════════
+// REPORTS
+// ════════════════════════════════════════════════════════
+function renderReports() {
+  const totalSpend   = DB.campaigns.reduce((s,c)=>s+c.spend,0);
+  const totalResults = DB.results.length;
+  const converted    = DB.results.filter(r=>r.status==='converted');
+  const revenue      = converted.reduce((s,r)=>s+r.val,0);
+  const cpa          = totalResults ? Math.round(totalSpend/totalResults) : 0;
+  const roas         = totalSpend ? (revenue/totalSpend).toFixed(2)+'x' : '—';
+  const closeRate    = totalResults ? (converted.length/totalResults*100).toFixed(0)+'%' : '—';
+
+  setText('rp-roas',  roas);
+  setText('rp-close', closeRate);
+  setText('rp-cpa',   cpa ? (cpa/1000).toFixed(0)+'k' : '—');
+
+  // Rank pages
+  const cfg = DB.config;
+  const ranked = DB.pages.map(p => {
+    const pRevenue = DB.results.filter(r=>{const cp=DB.campaigns.find(c=>c.id===r.cpId);return cp&&cp.pgId===p.id&&r.status==='converted';}).reduce((s,r)=>s+r.val,0);
+    const roas_ = p.spend ? (pRevenue/p.spend) : 0;
+    return { ...p, pRevenue, roas: roas_ };
+  }).sort((a,b)=>b.roas-a.roas);
+
+  const medals = ['🥇','🥈','🥉'];
+  document.getElementById('rankList').innerHTML = ranked.map((p,i) => {
+    const good = p.roas >= (cfg.minRoas||1.5);
+    return `<div class="rank-row">
+      <div class="rank-num" style="color:${i<3?['#ffd060','#b0b8d0','#cd8a60'][i]:'var(--text-muted)'}">${medals[i]||i+1}</div>
+      <div style="font-weight:600;font-size:13.5px">${p.name}</div>
+      <div class="r mono">${fmtM(p.spend)}</div>
+      <div class="r mono val-green">${p.results}</div>
+      <div class="r mono">${p.results?fmt0(p.spend/p.results/1000)+'k':'—'}</div>
+      <div class="r mono ${good?'val-green':'val-red'}">${p.roas.toFixed(2)}x${good?'':' ⚠️'}</div>
+    </div>`;
+  }).join('');
+
+  // Report table
+  document.getElementById('tbReport').innerHTML = DB.campaigns.map(c => {
+    const pg  = DB.pages.find(p=>p.id===c.pgId);
+    const ctr = c.reach ? (c.clicks/c.reach*100).toFixed(2)+'%' : '—';
+    const cpa = c.results ? c.spend/c.results : 0;
+    const flag = !cpa ? '—' : cpa > (cfg.cpaThreshold||500000) ? '⚠️ Cao' : cpa < cfg.cpaThreshold*0.6 ? '🔥 Tốt' : '✅ Ổn';
+    return `<tr>
+      <td style="font-weight:700;font-size:13px">${c.name}</td>
+      <td style="font-size:12px;color:var(--text-sec)">${pg?.name||'—'}</td>
+      <td><span class="tag ${OBJ_TAG[c.obj]||''}">${OBJ[c.obj]||c.obj}</span></td>
+      <td class="r mono">${fmtM(c.spend)}</td>
+      <td class="r mono">${c.reach?(c.reach/1000).toFixed(0)+'k':'—'}</td>
+      <td class="r mono">${(c.clicks||0).toLocaleString()}</td>
+      <td class="r mono">${ctr}</td>
+      <td class="r mono val-green">${c.results||'—'}</td>
+      <td class="r mono">${cpa?fmt0(cpa/1000)+'k':'—'}</td>
+      <td style="font-size:13px">${flag}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════════════════
+// STAT PANELS
+// ════════════════════════════════════════════════════════
+function renderStats() {
+  const totalSpend   = DB.campaigns.reduce((s,c)=>s+c.spend,0);
+  const totalResults = DB.campaigns.reduce((s,c)=>s+c.results,0);
+  const activePages  = DB.pages.filter(p=>p.status==='active').length;
+  const cpa          = totalResults ? Math.round(totalSpend/totalResults) : 0;
+
+  // Pages
+  setText('sp-total',   DB.pages.length);
+  setText('sp-active',  `↑ ${activePages} đang chạy`);
+  setText('sp-spend',   fmtM(totalSpend));
+  setText('sp-results', totalResults);
+  setText('sp-cpa',     cpa ? fmt0(cpa/1000) : '—');
+
+  // Campaigns
+  const activeCps   = DB.campaigns.filter(c=>c.status==='active');
+  const totalClicks = DB.campaigns.reduce((s,c)=>s+(c.clicks||0),0);
+  const totalReach  = DB.campaigns.reduce((s,c)=>s+(c.reach||0),0);
+  const ctr         = totalReach ? (totalClicks/totalReach*100).toFixed(2) : '—';
+  setText('sc-total',  DB.campaigns.length);
+  setText('sc-active', `${activeCps.length} đang chạy`);
+  setText('sc-spend',  fmtM(totalSpend));
+  setText('sc-clicks', totalClicks.toLocaleString());
+  setText('sc-ctr',    ctr);
+
+  // Results
+  const conv    = DB.results.filter(r=>r.status==='converted');
+  const pending = DB.results.filter(r=>r.status==='new'||r.status==='contacted');
+  const rev     = conv.reduce((s,r)=>s+r.val,0);
+  setText('sr-total', DB.results.length);
+  setText('sr-conv',  conv.length);
+  setText('sr-rate',  DB.results.length ? `↑ ${(conv.length/DB.results.length*100).toFixed(0)}% tỷ lệ chốt` : '—');
+  setText('sr-pend',  pending.length);
+  setText('sr-rev',   fmtM(rev));
+
+  // Nav badges
+  setText('badge-pages',     DB.pages.length);
+  setText('badge-campaigns', DB.campaigns.filter(c=>c.status==='active').length);
+  const newLeads = DB.results.filter(r=>r.status==='new').length;
+  setText('badge-results', newLeads);
+  const b = document.getElementById('badge-results');
+  if (b) b.style.display = newLeads > 0 ? '' : 'none';
+  const ba = document.getElementById('badge-admin');
+  if (ba) { ba.textContent = DB.pending.length; ba.style.display = DB.pending.length > 0 ? '' : 'none'; }
+}
+
+// ════════════════════════════════════════════════════════
+// CHARTS
+// ════════════════════════════════════════════════════════
+function drawChart(id, data, color, isMoney) {
+  const canvas = document.getElementById(id);
+  if (!canvas) return;
+  const W = canvas.parentElement.offsetWidth - 40 || 400;
+  const H = 170;
+  canvas.width  = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0,0,W,H);
+  const pad = { t:12, r:10, b:28, l:44 };
+  const iW  = W - pad.l - pad.r;
+  const iH  = H - pad.t - pad.b;
+  const max = Math.max(...data, 1);
+  const pts = data.map((v,i) => [pad.l + i/(data.length-1)*iW, pad.t + iH - v/max*iH]);
+
+  // Fill
+  const grad = ctx.createLinearGradient(0,pad.t,0,pad.t+iH);
+  grad.addColorStop(0, color+'55'); grad.addColorStop(1, color+'00');
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0], pad.t+iH);
+  pts.forEach(([x,y]) => ctx.lineTo(x,y));
+  ctx.lineTo(pts[pts.length-1][0], pad.t+iH); ctx.closePath();
+  ctx.fillStyle = grad; ctx.fill();
+
+  // Line
+  ctx.beginPath();
+  pts.forEach(([x,y],i) => i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y));
+  ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.lineJoin = 'round'; ctx.stroke();
+
+  // Dots
+  pts.forEach(([x,y]) => { ctx.beginPath(); ctx.arc(x,y,3.5,0,Math.PI*2); ctx.fillStyle=color; ctx.fill(); });
+
+  // Labels x
+  const days = ['T2','T3','T4','T5','T6','T7','CN'];
+  ctx.fillStyle='#4a5080'; ctx.font='11px Inter,sans-serif'; ctx.textAlign='center';
+  pts.forEach(([x],i) => ctx.fillText(days[i%7],x,H-8));
+
+  // Labels y
+  ctx.textAlign='right'; ctx.fillStyle='#7b82b0';
+  ctx.fillText(isMoney?fmt0(max/1000)+'k':max, pad.l-6, pad.t+10);
+  ctx.fillText('0', pad.l-6, pad.t+iH);
+}
+
+function renderCharts() {
+  setTimeout(() => {
+    drawChart('chartResults',[5,8,12,7,14,9,11], '#4f8ef7', false);
+    drawChart('chartSpend',  [1200,1800,2400,1500,2800,1900,2200], '#00e5a0', true);
+  }, 60);
+}
+
+// ════════════════════════════════════════════════════════
+// ADMIN — PENDING SYSTEM
+// ════════════════════════════════════════════════════════
+function addPending(type, icon, name, meta, data) {
+  DB.pending.push({ id:'pnd'+Date.now(), type, icon, name, meta, data, at: ftime() });
+  saveDB(); updateAdminBadge();
+}
+
+function updateAdminBadge() {
+  const ba = document.getElementById('badge-admin');
+  if (!ba) return;
+  ba.textContent = DB.pending.length;
+  ba.style.display = DB.pending.length > 0 ? '' : 'none';
+}
+
+function approveItem(id) {
+  const i = DB.pending.findIndex(p=>p.id===id);
+  if (i<0) return;
+  const item = DB.pending[i];
+  applyData(item);
+  DB.approved.unshift({ ...item, by:'Giang Tiểu', approvedAt: ftime() });
+  if (DB.approved.length > 50) DB.approved = DB.approved.slice(0,50);
+  DB.pending.splice(i,1);
+  addLog('green','Duyệt',`Đã duyệt: <strong>${item.name}</strong>`);
+  saveDB(); renderAdmin(); renderAll();
+  toast('✅ Đã duyệt: '+item.name,'success');
+}
+
+function rejectItem(id) {
+  const i = DB.pending.findIndex(p=>p.id===id);
+  if (i<0) return;
+  const item = DB.pending[i];
+  DB.pending.splice(i,1);
+  addLog('red','Duyệt',`Từ chối: <strong>${item.name}</strong>`);
+  saveDB(); renderAdmin(); updateAdminBadge();
+  toast('❌ Đã từ chối: '+item.name,'');
+}
+
+function approveAll() {
+  if (!DB.pending.length) { toast('Không có mục nào chờ duyệt',''); return; }
+  const count = DB.pending.length;
+  [...DB.pending].forEach(item => {
+    applyData(item);
+    DB.approved.unshift({ ...item, by:'Giang Tiểu', approvedAt: ftime() });
+  });
+  DB.pending = [];
+  addLog('green','Duyệt',`Duyệt hàng loạt <strong>${count} mục</strong>`);
+  saveDB(); renderAdmin(); renderAll();
+  toast(`✅ Đã duyệt ${count} mục`,'success');
+}
+
+function applyData(item) {
+  const { type, data } = item;
+  if (type === 'cp_metrics') {
+    const cp = DB.campaigns.find(c=>c.id===data.cpId);
+    if (cp) { if(data.spend)   cp.spend   = data.spend;
+               if(data.reach)  cp.reach   = data.reach;
+               if(data.clicks) cp.clicks  = data.clicks;
+               if(data.results)cp.results = data.results; }
+  } else if (type === 'pg_update') {
+    const pg = DB.pages.find(p=>p.id===data.pgId);
+    if (pg) { if(data.budget)  pg.budget  = data.budget;
+               if(data.spend)  pg.spend   = data.spend;
+               if(data.results)pg.results = data.results; }
+  } else if (type === 'new_lead') {
+    DB.results.push({ ...data, id:'rs'+Date.now(), status:'new', date: new Date().toISOString().split('T')[0] });
+  }
+}
+
+// ════════════════════════════════════════════════════════
+// ADMIN — CAMPAIGN QUICK EDIT
+// ════════════════════════════════════════════════════════
+function loadCpEdit(cpId) {
+  const cp = DB.campaigns.find(c=>c.id===cpId);
+  const form = document.getElementById('adm-cp-form');
+  if (!cp || !cpId) { form.innerHTML='<div style="text-align:center;padding:28px;color:var(--text-muted);font-size:13px">← Chọn chiến dịch để chỉnh sửa số liệu</div>'; return; }
+  const ctr = cp.reach ? (cp.clicks/cp.reach*100).toFixed(2) : 0;
+  const cpa = cp.results ? Math.round(cp.spend/cp.results/1000) : 0;
+  form.innerHTML = `
+    <div style="background:rgba(79,142,247,.06);border:1px solid rgba(79,142,247,.15);border-radius:8px;padding:12px 14px;margin-bottom:14px;font-size:12px;display:grid;grid-template-columns:1fr 1fr;gap:6px;color:var(--text-sec)">
+      <div>Chi phí: <strong style="color:var(--text-pri)">${fmtM(cp.spend)}</strong></div>
+      <div>Reach: <strong style="color:var(--text-pri)">${(cp.reach||0).toLocaleString()}</strong></div>
+      <div>Clicks: <strong style="color:var(--text-pri)">${(cp.clicks||0).toLocaleString()}</strong></div>
+      <div>CTR: <strong style="color:var(--cyan)">${ctr}%</strong></div>
+      <div>KQ: <strong style="color:var(--green)">${cp.results||0}</strong></div>
+      <div>CPA: <strong style="color:var(--orange)">${cpa?cpa+'k':'—'}</strong></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+      <div class="field"><label>Chi Phí Mới (₫)</label><input type="number" id="ed-spend" value="${cp.spend}"></div>
+      <div class="field"><label>Reach</label><input type="number" id="ed-reach" value="${cp.reach||0}"></div>
+      <div class="field"><label>Clicks</label><input type="number" id="ed-clicks" value="${cp.clicks||0}"></div>
+      <div class="field"><label>Kết Quả</label><input type="number" id="ed-results" value="${cp.results||0}"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <button class="btn btn-ghost" onclick="directApplyCp('${cpId}')">⚡ Áp Dụng Ngay</button>
+      <button class="btn btn-primary" onclick="queueCp('${cpId}')">📋 Vào Hàng Chờ</button>
+    </div>`;
+}
+
+function directApplyCp(cpId) {
+  const cp = DB.campaigns.find(c=>c.id===cpId);
+  if (!cp) return;
+  cp.spend   = parseInt(document.getElementById('ed-spend').value)  || cp.spend;
+  cp.reach   = parseInt(document.getElementById('ed-reach').value)  || cp.reach;
+  cp.clicks  = parseInt(document.getElementById('ed-clicks').value) || cp.clicks;
+  cp.results = parseInt(document.getElementById('ed-results').value)|| cp.results;
+  addLog('blue','Admin',`Cập nhật trực tiếp: <strong>${cp.name}</strong>`);
+  saveDB(); renderAll(); loadCpEdit(cpId);
+  toast('⚡ Đã áp dụng ngay!','success');
+}
+
+function queueCp(cpId) {
+  const cp = DB.campaigns.find(c=>c.id===cpId);
+  if (!cp) return;
+  addPending('cp_metrics','🎯',`Cập nhật: ${cp.name}`,
+    `Spend: ${fmtM(parseInt(document.getElementById('ed-spend').value)||0)} · Reach: ${(parseInt(document.getElementById('ed-reach').value)||0).toLocaleString()} · KQ: ${document.getElementById('ed-results').value}`,
+    { cpId, spend:parseInt(document.getElementById('ed-spend').value)||0, reach:parseInt(document.getElementById('ed-reach').value)||0, clicks:parseInt(document.getElementById('ed-clicks').value)||0, results:parseInt(document.getElementById('ed-results').value)||0 }
+  );
+  toast('📋 Đã thêm vào hàng chờ duyệt!','success');
+  renderAdmin();
+}
+
+// ════════════════════════════════════════════════════════
+// ADMIN — MANUAL INPUT
+// ════════════════════════════════════════════════════════
+function populateManualInputSels() {
+  const cp = document.getElementById('mi-cp');
+  const pg = document.getElementById('mi-page');
+  if (cp) cp.innerHTML = DB.campaigns.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+  if (pg) pg.innerHTML = DB.pages.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+}
+
+function submitMetrics(direct) {
+  const cpId    = v('mi-cp');
+  const spend   = n('mi-spend');
+  const reach   = n('mi-reach');
+  const clicks  = n('mi-clicks');
+  const results = n('mi-results');
+  const note    = v('mi-note');
+  const cp      = DB.campaigns.find(c=>c.id===cpId);
+  if (!cp) { toast('Chọn chiến dịch','error'); return; }
+  if (direct) {
+    if(spend)   cp.spend   = spend;
+    if(reach)   cp.reach   = reach;
+    if(clicks)  cp.clicks  = clicks;
+    if(results) cp.results = results;
+    addLog('blue','Admin',`Nhập trực tiếp chỉ số: <strong>${cp.name}</strong>`);
+    saveDB(); renderAll();
+    toast('⚡ Áp dụng ngay thành công!','success');
+  } else {
+    addPending('cp_metrics','🎯',`Cập nhật: ${cp.name}`,`${v('mi-date')} · Spend: ${fmtM(spend)} · Reach: ${reach?.toLocaleString()} · KQ: ${results} · ${note}`,{cpId,spend,reach,clicks,results});
+    toast('📋 Đã thêm vào hàng chờ!','success');
+    renderAdmin();
+  }
+  clearFields(['mi-spend','mi-reach','mi-imp','mi-clicks','mi-results','mi-note']);
+}
+
+function submitPageUpdate(direct) {
+  const pgId    = v('mi-page');
+  const budget  = n('mi-pg-budget');
+  const spend   = n('mi-pg-spend');
+  const results = n('mi-pg-results');
+  const reason  = v('mi-pg-reason');
+  const pg      = DB.pages.find(p=>p.id===pgId);
+  if (!pg) { toast('Chọn page','error'); return; }
+  if (direct) {
+    if(budget)  pg.budget  = budget;
+    if(spend)   pg.spend   = spend;
+    if(results) pg.results = results;
+    addLog('blue','Admin',`Cập nhật page trực tiếp: <strong>${pg.name}</strong>`);
+    saveDB(); renderAll();
+    toast('⚡ Đã cập nhật page!','success');
+  } else {
+    addPending('pg_update','📄',`Cập nhật: ${pg.name}`,`Budget: ${fmt0(budget/1000)}k · Spend: ${fmtM(spend)} · Lý do: ${reason}`,{pgId,budget,spend,results});
+    toast('📋 Đã thêm vào hàng chờ!','success');
+    renderAdmin();
+  }
+  clearFields(['mi-pg-budget','mi-pg-spend','mi-pg-results','mi-pg-reason']);
+}
+
+// ════════════════════════════════════════════════════════
+// ADMIN — BULK IMPORT
+// ════════════════════════════════════════════════════════
+function previewBulk() {
+  const raw = document.getElementById('bulk-data').value.trim();
+  if (!raw) { toast('Paste dữ liệu trước','error'); return; }
+  const lines = raw.split('\n').filter(l=>l.trim());
+  let html = `<div style="background:var(--bg-panel);border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-top:4px">
+    <div style="padding:10px 14px;border-bottom:1px solid var(--border);font-size:11.5px;font-weight:700;color:var(--text-muted);letter-spacing:.1em;text-transform:uppercase">PREVIEW — ${lines.length} DÒNG</div>`;
+  lines.forEach((line,i) => {
+    const [name,phone,cpN,val,pic] = line.split(',').map(s=>s.trim());
+    const cp = DB.campaigns.find(c=>c.name.toLowerCase().includes((cpN||'').toLowerCase()));
+    html += `<div style="display:grid;grid-template-columns:28px 1fr 120px 80px 80px;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.03);font-size:12.5px">
+      <div style="color:var(--text-muted);font-family:'JetBrains Mono',monospace">${i+1}</div>
+      <div><strong>${name||'?'}</strong> · <span style="color:var(--cyan)">${phone||'—'}</span></div>
+      <div style="font-size:11.5px;color:${cp?'var(--green)':'var(--red)'}">${cp?cp.name:cpN+' ⚠️ không tìm thấy'}</div>
+      <div style="color:var(--green);font-family:'JetBrains Mono',monospace">${val?fmt0(parseInt(val)/1000)+'k':'—'}</div>
+      <div style="color:var(--text-sec)">${pic||'—'}</div>
+    </div>`;
+  });
+  html += '</div>';
+  document.getElementById('bulk-preview').innerHTML = html;
+}
+
+function importBulk() {
+  const raw = document.getElementById('bulk-data').value.trim();
+  if (!raw) { toast('Paste dữ liệu trước','error'); return; }
+  const lines = raw.split('\n').filter(l=>l.trim());
+  let count = 0;
+  lines.forEach(line => {
+    const [name,phone,cpN,val,pic] = line.split(',').map(s=>s.trim());
+    if (!name) return;
+    const cp = DB.campaigns.find(c=>c.name.toLowerCase().includes((cpN||'').toLowerCase()));
+    addPending('new_lead','📦',`Lead: ${name}`,`${phone} · ${cp?cp.name:cpN||'?'} · ${val?fmt0(parseInt(val)/1000)+'k':'?'} · ${pic||'?'}`,
+      { name, phone, cpId: cp?.id||'', val: parseInt(val)||0, pic: pic||'', note:'' });
+    count++;
+  });
+  document.getElementById('bulk-data').value='';
+  document.getElementById('bulk-preview').innerHTML='';
+  addLog('purple','Import',`Bulk import <strong>${count} leads</strong> vào hàng chờ`);
+  saveDB(); renderAdmin();
+  toast(`📥 Đã thêm ${count} leads vào hàng chờ!`,'success');
+}
+
+// ════════════════════════════════════════════════════════
+// ADMIN — USERS
+// ════════════════════════════════════════════════════════
+function openAddUser() {
+  document.getElementById('mu-pages').innerHTML = DB.pages.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+  openModal('mUser');
+}
+
+function saveUser() {
+  const name  = v('mu-name');
+  const alias = v('mu-alias');
+  if (!name) { toast('Nhập họ tên','error'); return; }
+  const pages = [...document.getElementById('mu-pages').selectedOptions].map(o=>o.value);
+  DB.users.push({ id:'u'+Date.now(), name, alias, phone:v('mu-phone'), role:v('mu-role'), pages });
+  addLog('blue','Nhân Sự',`Thêm sale: <strong>${name}</strong> (${v('mu-role')})`);
+  saveDB(); closeModal('mUser'); renderUsersPanel();
+  toast('✅ Đã thêm: '+name,'success');
+}
+
+function deleteUser(id) {
+  const u = DB.users.find(u=>u.id===id);
+  if (!confirm(`Xoá "${u?.name}"?`)) return;
+  DB.users = DB.users.filter(u=>u.id!==id);
+  saveDB(); renderUsersPanel();
+  toast('🗑 Đã xoá nhân sự','');
+}
+
+function renderUsersPanel() {
+  const ROLE = { sale:'Sale', leader:'Leader', admin:'Admin' };
+  const RTAG = { sale:'blue', leader:'purple', admin:'orange' };
+  const list = document.getElementById('staffList');
+  const perf = document.getElementById('salePerfList');
+  if (!list||!perf) return;
+  list.innerHTML = DB.users.map(u => {
+    const inits = u.name.split(' ').slice(-2).map(w=>w[0]).join('').toUpperCase();
+    return `<div style="display:grid;grid-template-columns:36px 1fr 80px 70px 36px;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.04)">
+      <div class="sale-avatar">${inits}</div>
+      <div><div style="font-weight:700;font-size:13px">${u.name}</div><div style="font-size:11.5px;color:var(--text-muted)">${u.phone||'—'}</div></div>
+      <div><span class="tag ${RTAG[u.role]}">${ROLE[u.role]}</span></div>
+      <div style="font-size:12px;color:var(--text-muted)">${(u.pages||[]).length} pages</div>
+      <button class="btn btn-icon danger" onclick="deleteUser('${u.id}')">🗑</button>
+    </div>`;
+  }).join('') || '<div class="empty"><div class="empty-icon">👥</div><div class="empty-msg">Chưa có nhân sự</div></div>';
+
+  const statsPerSale = DB.users.map(u => {
+    const my   = DB.results.filter(r=>r.pic===u.alias);
+    const conv = my.filter(r=>r.status==='converted');
+    const rev  = conv.reduce((s,r)=>s+r.val,0);
+    return { ...u, total:my.length, conv:conv.length, rev, rate: my.length?(conv.length/my.length*100).toFixed(0):0 };
+  }).sort((a,b)=>b.conv-a.conv);
+
+  perf.innerHTML = statsPerSale.map((u,i) => {
+    const med=['🥇','🥈','🥉'][i]||`${i+1}`;
+    return `<div style="display:grid;grid-template-columns:28px 1fr 56px 56px 60px;gap:8px;align-items:center;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:13px">
+      <div style="text-align:center">${med}</div>
+      <div><strong>${u.alias}</strong> <span style="font-size:11px;color:var(--text-muted)">${u.name.split(' ').slice(-1)[0]}</span></div>
+      <div style="text-align:right;color:var(--text-sec)">${u.total}</div>
+      <div style="text-align:right;color:var(--green);font-weight:700">${u.conv}</div>
+      <div style="text-align:right;color:var(--blue);font-family:'JetBrains Mono',monospace">${u.rate}%</div>
+    </div>`;
+  }).join('') || '<div class="empty"><div class="empty-icon">📊</div><div class="empty-msg">Chưa có dữ liệu</div></div>';
+}
+
+// ════════════════════════════════════════════════════════
+// ADMIN — CONFIG
+// ════════════════════════════════════════════════════════
+function saveConfig() {
+  DB.config.autoApprove  = document.getElementById('cfg-auto').checked;
+  DB.config.notify       = document.getElementById('cfg-notify').checked;
+  DB.config.delApproval  = document.getElementById('cfg-del').checked;
+  DB.config.cpaThreshold = n('cfg-cpa') || 500000;
+  DB.config.minRoas      = parseFloat(document.getElementById('cfg-roas').value) || 1.5;
+  addLog('blue','Config','Lưu cấu hình hệ thống');
+  saveDB(); toast('💾 Đã lưu cấu hình!','success');
+}
+
+function changePin() {
+  const np = document.getElementById('new-pin').value;
+  const cp = document.getElementById('cfm-pin').value;
+  if (!/^\d{4}$/.test(np)) { toast('PIN phải là 4 chữ số!','error'); return; }
+  if (np !== cp) { toast('PIN xác nhận không khớp!','error'); return; }
+  localStorage.setItem('adminPIN', np);
+  document.getElementById('new-pin').value = '';
+  document.getElementById('cfm-pin').value = '';
+  addLog('orange','Bảo Mật','PIN admin đã được thay đổi');
+  toast('🔑 Đổi PIN thành công!','success');
+}
+
+function resetAllData() {
+  if (!confirm('⚠️ RESET toàn bộ dữ liệu? Không thể hoàn tác!')) return;
+  if (!confirm('Lần cuối xác nhận — tiếp tục?')) return;
+  localStorage.removeItem('adsCommand_v2');
+  localStorage.removeItem('adminPIN');
+  location.reload();
+}
+
+function exportAllJSON() {
+  const blob = new Blob([JSON.stringify(DB, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'adscommand-backup-'+new Date().toISOString().split('T')[0]+'.json';
+  a.click();
+  toast('📤 Đã xuất backup JSON!','success');
+}
+
+// ════════════════════════════════════════════════════════
+// ADMIN — LOG
+// ════════════════════════════════════════════════════════
+function addLog(color, mod, text) {
+  DB.logs.unshift({ color, mod, text, time: ftime() });
+  if (DB.logs.length > 100) DB.logs = DB.logs.slice(0,100);
+}
+
+function clearLog() {
+  if (!confirm('Xoá toàn bộ nhật ký?')) return;
+  DB.logs = [];
+  saveDB(); renderLog();
+}
+
+function renderLog() {
+  const el = document.getElementById('logList');
+  if (!el) return;
+  el.innerHTML = DB.logs.map(l=>`
+    <div class="log-item">
+      <div class="log-dot ${l.color}"></div>
+      <div class="log-text"><strong>[${l.mod}]</strong> ${l.text}</div>
+      <div class="log-time">${l.time}</div>
+    </div>`).join('') || '<div class="empty"><div class="empty-icon">📝</div><div class="empty-msg">Nhật ký trống</div></div>';
+}
+
+// ════════════════════════════════════════════════════════
+// ADMIN TABS
+// ════════════════════════════════════════════════════════
+function setAdminTab(tab, el) {
+  document.querySelectorAll('.admin-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.admin-sub').forEach(p=>p.classList.remove('active'));
+  document.getElementById('adm-'+tab).classList.add('active');
+  if (tab === 'input' || tab === 'bulk') populateManualInputSels();
+  if (tab === 'users') renderUsersPanel();
+  if (tab === 'log')   renderLog();
+  if (tab === 'config') loadConfigUI();
+  if (tab === 'pending') renderAdmin();
+}
+
+function loadConfigUI() {
+  const c = DB.config;
+  const set = (id,val) => { const el=document.getElementById(id); if(el) el.checked=val; };
+  const setV = (id,val) => { const el=document.getElementById(id); if(el) el.value=val; };
+  set('cfg-auto',   c.autoApprove);
+  set('cfg-notify', c.notify!==false);
+  set('cfg-del',    c.delApproval!==false);
+  setV('cfg-cpa',   c.cpaThreshold||500000);
+  setV('cfg-roas',  c.minRoas||1.5);
+}
+
+// ════════════════════════════════════════════════════════
+// ADMIN — RENDER ADMIN PAGE
+// ════════════════════════════════════════════════════════
+function renderAdmin() {
+  // Stats
+  setText('adm-pnd-count', DB.pending.length);
+  setText('adm-apv-count', DB.approved.length);
+  setText('adm-entries',   DB.pages.length + DB.campaigns.length + DB.results.length);
+  setText('adm-staff',     DB.users.length);
+  updateAdminBadge();
+
+  // Campaign select
+  const sel = document.getElementById('adm-cp-sel');
+  if (sel) sel.innerHTML = '<option value="">— Chọn chiến dịch —</option>' + DB.campaigns.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+
+  // Pending list
+  const plist = document.getElementById('pendingList');
+  if (plist) {
+    if (!DB.pending.length) {
+      plist.innerHTML='<div class="empty"><div class="empty-icon">✅</div><div class="empty-msg">Không có mục nào chờ duyệt</div></div>';
+    } else {
+      const TYPE_CLS = { cp_metrics:'campaign', pg_update:'page', new_lead:'result' };
+      plist.innerHTML = DB.pending.map(item=>`
+        <div class="pnd-item">
+          <div class="pnd-ico ${TYPE_CLS[item.type]||'page'}">${item.icon}</div>
+          <div class="pnd-info">
+            <div class="pnd-name">${item.name}</div>
+            <div class="pnd-meta">${item.meta}</div>
+            <div style="font-size:10.5px;color:var(--text-muted);margin-top:3px">📅 ${item.at}</div>
+          </div>
+          <div class="pnd-acts">
+            <button class="btn btn-green btn-sm" onclick="approveItem('${item.id}')">✅</button>
+            <button class="btn btn-danger btn-sm" onclick="rejectItem('${item.id}')">✕</button>
+          </div>
+        </div>`).join('');
+    }
+  }
+
+  // Approved list
+  const alist = document.getElementById('approvedList');
+  if (alist) {
+    alist.innerHTML = DB.approved.slice(0,8).map(item=>`
+      <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.04)">
+        <span style="font-size:16px">${item.icon}</span>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${item.name}</div>
+          <div style="font-size:11px;color:var(--text-muted)">${item.meta?.slice(0,70)||''}</div>
+        </div>
+        <div style="font-size:11px;color:var(--green);flex-shrink:0">✅ ${item.by||'Admin'}</div>
+      </div>`).join('') || '<div class="empty"><div class="empty-icon">📋</div><div class="empty-msg">Chưa có lịch sử</div></div>';
+  }
+
+  loadConfigUI();
+  renderLog();
+}
+
+// ════════════════════════════════════════════════════════
+// EXPORT CSV
+// ════════════════════════════════════════════════════════
+function exportCSV() {
+  let csv = '\uFEFFChiến Dịch,Page,Mục Tiêu,Budget,Chi Phí,Reach,Clicks,CTR,KQ,CPA\n';
+  DB.campaigns.forEach(c => {
+    const pg  = DB.pages.find(p=>p.id===c.pgId);
+    const ctr = c.reach ? (c.clicks/c.reach*100).toFixed(2) : 0;
+    const cpa = c.results ? Math.round(c.spend/c.results) : 0;
+    csv += `"${c.name}","${pg?.name||''}","${OBJ[c.obj]||c.obj}",${c.budget},${c.spend},${c.reach},${c.clicks},${ctr}%,${c.results},${cpa}\n`;
+  });
+  const blob = new Blob([csv],{type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'adscommand-report-'+new Date().toISOString().split('T')[0]+'.csv';
+  a.click();
+  toast('📊 Đã xuất CSV!','success');
+}
+
+// ════════════════════════════════════════════════════════
+// PERIOD
+// ════════════════════════════════════════════════════════
+const PERIODS = ['Hôm nay','Tuần này','Tháng 6/2025','Tháng 5/2025','Quý 2/2025','6 tháng đầu'];
+let periodIdx = 2;
+function cyclePeriod(el) { periodIdx=(periodIdx+1)%PERIODS.length; document.getElementById('periodLabel').textContent=PERIODS[periodIdx]; }
+
+// ════════════════════════════════════════════════════════
+// TOAST
+// ════════════════════════════════════════════════════════
+let toastTimer;
+function toast(msg, type) {
+  clearTimeout(toastTimer);
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast' + (type?' '+type:'');
+  void el.offsetWidth;
+  el.classList.add('show');
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+// ════════════════════════════════════════════════════════
+// RENDER HELPERS
+// ════════════════════════════════════════════════════════
+function renderPage(page) {
+  if (page==='pages')     { renderStats(); renderPagesTable(); }
+  if (page==='campaigns') { renderStats(); renderCampaignsTable(); }
+  if (page==='results')   { renderStats(); renderResultsTable(); renderCharts(); }
+  if (page==='reports')   { renderStats(); renderReports(); }
+  if (page==='admin')     { renderStats(); renderAdmin(); }
+}
+
+function renderAll() {
+  renderStats();
+  renderPagesTable();
+  renderCampaignsTable();
+  renderResultsTable();
+  renderReports();
+  renderCharts();
+  if (curPage==='admin') renderAdmin();
+}
+
+function statusBadge(s) {
+  const map = { active:'<span class="badge active">Đang Chạy</span>', paused:'<span class="badge paused">Tạm Dừng</span>', draft:'<span class="badge draft">Nháp</span>', ended:'<span class="badge ended">Ended</span>' };
+  return map[s]||'';
+}
+
+// ════════════════════════════════════════════════════════
+// UTILS
+// ════════════════════════════════════════════════════════
+function v(id)  { const el=document.getElementById(id); return el?el.value.trim():''; }
+function n(id)  { return parseInt(v(id))||0; }
+function setText(id,val) { const el=document.getElementById(id); if(el) el.innerHTML=val; }
+function clearFields(ids) { ids.forEach(id => { const el=document.getElementById(id); if(el) el.value=''; }); }
+function fmtM(n) { if(!n) return '0'; if(n>=1e6) return (n/1e6).toFixed(1)+'tr'; return fmt0(n/1000)+'k'; }
+function fmt0(n) { return Math.round(n).toLocaleString(); }
+function ftime() { return new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+' '+new Date().toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit'}); }
+
+// ════════════════════════════════════════════════════════
+// KEYBOARD SHORTCUTS
+// ════════════════════════════════════════════════════════
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-overlay.open').forEach(m=>m.classList.remove('open'));
+    document.querySelectorAll('.pin-overlay.open').forEach(m=>m.classList.remove('open'));
+  }
+  if (e.key === 'Enter' && document.getElementById('pinOverlay').classList.contains('open')) ps();
+});
+
+// ════════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════════
+loadDB();
+document.getElementById('mc-start').valueAsDate = new Date();
+document.getElementById('mi-date').valueAsDate  = new Date();
+renderAll();
+</script>
+</body>
+</html>
